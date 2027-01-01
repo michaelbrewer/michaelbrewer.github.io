@@ -1,6 +1,6 @@
 import type { ImageMetadata } from 'astro';
 
-import hawkImg from '../assets/projects/hawk.png';
+import keenruleImg from '../assets/projects/keenrule.png';
 import elsewhenGlobeImg from '../assets/projects/elsewhen-mac.png';
 import elsewhenListImg from '../assets/projects/elsewhen-mac-list.png';
 import trippyImg from '../assets/projects/trippy-visualizer.jpg';
@@ -137,7 +137,7 @@ export const FOCUS_AREAS = [
   {
     label: '02 · Applied AI',
     title: 'Startups, Evals & Guardrails',
-    detail: 'Helping startups ship reliable LLM eval pipelines (Clara) and building Rust guardrails for AI agents (Hawk).',
+    detail: 'Helping startups ship reliable LLM eval pipelines (Clara) and building Rust guardrails for AI agents (Keenrule).',
   },
   {
     label: '03 · 0-to-1 Builder',
@@ -309,32 +309,32 @@ export const RECOMMENDATIONS: Recommendation[] = [
 ];
 
 export const FLAGSHIP_PROJECT = {
-  slug: 'hawk',
-  name: 'Hawk',
-  tagline: 'Sub-second Rust guardrails that keep AI coding agents honest.',
+  slug: 'keenrule',
+  name: 'Keenrule',
+  tagline: 'Your coding agent writes fast. Keenrule watches its hands.',
   description:
-    'Deterministic local static analysis with zero runtime dependencies. Catches deleted or skipped tests, assertion-free checks, hardcoded secrets, CI supply-chain risks, and policy tampering—then emits actionable fix prompts ready to feed right back to an AI agent.',
-  version: 'v0.2.0',
+    'Deterministic local Rust guardrails (~100 ms, 0 LLM tokens, zero runtime dependencies) across the full AI coding lifecycle. Blocks destructive commands pre-tool, grades repo readiness, catches deleted/skipped tests, secrets, AI slop, and policy tampering, and emits actionable Agent Fix Prompts.',
+  version: 'v0.6.0',
   categories: ['ai'] as ProjectCategory[],
   highlights: [
-    '24 built-in guardrails (HAWK001–HAWK025) across 16 languages, CI/CD, Docker & Kubernetes',
-    'Native MCP server, LSP diagnostics, SARIF reports, and offline HTML dashboards',
-    'Diff-aware tamper detection and builder backend checks (RLS, public env secret leaks)',
+    '24 built-in rules (KEEN001–KEEN018, KEEN020–KEEN025) + 17 SARIF/JSON plugins across 16 languages, CI/CD, Docker & K8s',
+    '4-stage lifecycle: pre-tool destructive command blocks, Tier 0–3 readiness grading, tamper detection & cross-model review prompts',
+    'Native MCP server, LSP diagnostics, SARIF 2.1.0, offline HTML dashboards & hooks for Claude, Cursor, Codex, Gemini, Copilot & Grok',
   ],
-  stack: ['Rust', 'MCP', 'LSP', 'SARIF', 'Static Analysis'],
-  liveUrl: 'https://michaelbrewer.github.io/hawk/',
-  repoUrl: 'https://github.com/michaelbrewer/hawk',
-  image: hawkImg,
-  imageAlt: 'Hawk — Sub-second Rust guardrails for AI coding agents preview banner',
+  stack: ['Rust', 'MCP', 'LSP', 'SARIF', 'Agent Hooks'],
+  liveUrl: 'https://michaelbrewer.github.io/keenrule/',
+  repoUrl: 'https://github.com/michaelbrewer/keenrule',
+  image: keenruleImg,
+  imageAlt: 'Keenrule — We watch your agent’s hands. Sub-second Rust guardrails preview banner',
 };
 
 export const VISUAL_PROJECTS: VisualProject[] = [
   {
     slug: 'elsewhen-mac',
     name: 'Elsewhen for macOS',
-    tagline: 'Menu bar world clock & spinnable 3D orthographic globe.',
+    tagline: 'Menu bar world clock, current location & spinnable 3D globe.',
     description:
-      'Native SwiftUI & AppKit world clock inspired by Omarchy Elsewhen, featuring ±48h hourly weather scrubbing, offline city matching, and a crisp zoomable 3D globe with zero third-party dependencies.',
+      'Native SwiftUI & AppKit world clock inspired by Omarchy Elsewhen, featuring always-available Current Location (distinct from Home), ±48h hourly weather scrubbing, 33,755 offline cities, pinned menu bar clocks, and a zoomable 3D globe with zero third-party dependencies.',
     category: 'macos',
     categories: ['macos'],
     platform: 'macOS 14+',
@@ -351,7 +351,7 @@ export const VISUAL_PROJECTS: VisualProject[] = [
     name: 'Trippy Visualizer',
     tagline: 'Native macOS MilkDrop & GLSL music visualizer.',
     description:
-      'Zero-driver Core Audio system tap with Accelerate vDSP drum/transient onset detection, libprojectM v4 integration, custom OpenGL 4.1 shaders, and Layer 2 GPU blending.',
+      'Zero-driver Core Audio system tap with Accelerate vDSP drum/transient onset detection, libprojectM v4 integration, 34 original OpenGL 4.1 shaders (including infinite scrolling landscapes), and Layer 2 GPU blending.',
     category: 'macos',
     categories: ['macos'],
     platform: 'macOS',
@@ -383,7 +383,7 @@ export const VISUAL_PROJECTS: VisualProject[] = [
     name: 'MD Previewer for Windows',
     tagline: 'Offline Windows 11 File Explorer Preview Pane extension.',
     description:
-      'Native Rust COM Preview Handler powered by Edge WebView2 (x64 & ARM64). Renders Markdown, Mermaid diagrams, local images, and syntax-highlighted code right inside File Explorer without admin privileges.',
+      'Native Rust COM Preview Handler powered by Edge WebView2 (x64 & ARM64) inside prevhost.exe isolation. Renders Markdown, Mermaid diagrams, local images, clickable relative .md links, and syntax-highlighted code in File Explorer without admin privileges.',
     category: 'windows',
     categories: ['windows'],
     platform: 'Windows 11',
@@ -493,10 +493,10 @@ export const CAREER_PROJECTS: CareerProject[] = [
 
 export const WRITING_ITEMS: WritingItem[] = [
   {
-    title: 'Hawk — Documentation & Interactive Demo',
+    title: 'Keenrule — Documentation & Interactive Demo',
     description:
-      'Rule reference (HAWK001–HAWK025), agent fix prompt workflows, MCP/LSP setup, and interactive browser demo.',
-    href: 'https://michaelbrewer.github.io/hawk/',
+      '4-stage lifecycle guide, rule reference (KEEN001–KEEN025), pre-tool hooks, Tier 0–3 readiness grading, MCP/LSP setup, and interactive browser demo.',
+    href: 'https://michaelbrewer.github.io/keenrule/',
     dateLabel: 'Live Docs',
     tag: 'AI Guardrails',
     external: true,

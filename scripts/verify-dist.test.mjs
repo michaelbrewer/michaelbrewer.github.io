@@ -26,6 +26,9 @@ test('deprecated analytics removed and required links present', () => {
 
   assert.doesNotMatch(indexHtml, /UA-191564964-2/);
   assert.doesNotMatch(indexHtml, /google-analytics\.com/);
+  assert.doesNotMatch(indexHtml, /michaelbrewer\.github\.io\/hawk\b/);
+  assert.doesNotMatch(indexHtml, /github\.com\/michaelbrewer\/hawk\b/);
+  assert.doesNotMatch(readDist('404.html'), /\bHawk\b/);
 
   const requiredLinks = [
     'https://github.com/michaelbrewer',
@@ -50,8 +53,9 @@ test('deprecated analytics removed and required links present', () => {
     'Casemaster (zDX)',
     'PIMS',
     'CPA Direct',
-    'https://michaelbrewer.github.io/hawk/',
-    'https://github.com/michaelbrewer/hawk',
+    'https://michaelbrewer.github.io/keenrule/',
+    'https://github.com/michaelbrewer/keenrule',
+    'KEEN001',
     'https://github.com/michaelbrewer/md-previewer',
     'https://github.com/michaelbrewer/md-previewer-windows',
     'https://github.com/michaelbrewer/elsewhen-mac',
