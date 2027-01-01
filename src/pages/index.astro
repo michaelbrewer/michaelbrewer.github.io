@@ -6,6 +6,8 @@ import {
   SITE,
   SOCIALS,
   FOCUS_AREAS,
+  CONTACT,
+  ADVISORY_TRACKS,
   WORK_EXPERIENCE,
   CODER_OPEN_SOURCE,
   CLOUD_COMMUNITY,
@@ -16,6 +18,32 @@ import {
   CAREER_PROJECTS,
   WRITING_ITEMS,
 } from '../data/site';
+
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.name,
+  jobTitle: SITE.role,
+  url: SITE.url,
+  description: SITE.bio,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'San Diego',
+    addressRegion: 'CA',
+    addressCountry: 'US',
+  },
+  sameAs: SOCIALS.map((s) => s.href),
+  knowsAbout: [
+    'Coder Cloud Development Environments',
+    'Internal Developer Platforms',
+    'Applied AI Engineering',
+    'LLM Evaluations',
+    'AI Agent Guardrails',
+    'Rust',
+    'Terraform',
+    'AWS',
+  ],
+};
 
 const featuredRecommendation = RECOMMENDATIONS.find((r) => r.featured);
 const peerRecommendations = RECOMMENDATIONS.filter((r) => !r.featured);
@@ -29,7 +57,7 @@ const filters = [
 ] as const;
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={personJsonLd}>
   <!-- Hero -->
   <section class="relative overflow-hidden border-b border-[var(--border)]">
     <div class="hero-backdrop pointer-events-none absolute inset-0" aria-hidden="true"></div>
@@ -41,15 +69,25 @@ const filters = [
 
     <div class="relative mx-auto max-w-6xl px-5 pt-16 pb-14 sm:px-8 sm:pt-24 sm:pb-20">
       <div class="max-w-3xl">
-        <div class="mb-6 inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] shadow-xs">
-          <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-[var(--ink)]">
-            <Icons name="map-pin" class="h-3.5 w-3.5 text-[var(--accent)]" />
-            {SITE.location}
-          </span>
-          <span class="hidden text-[var(--border-strong)] sm:inline" aria-hidden="true">|</span>
-          <span class="font-mono text-[11px] tracking-tight text-[var(--ink-muted)]">
-            Platform Engineering · Cloud Dev Environments · Applied AI
-          </span>
+        <div class="mb-6 flex flex-wrap items-center gap-2.5">
+          <div class="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] shadow-xs">
+            <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-[var(--ink)]">
+              <Icons name="map-pin" class="h-3.5 w-3.5 text-[var(--accent)]" />
+              {SITE.location}
+            </span>
+            <span class="hidden text-[var(--border-strong)] sm:inline" aria-hidden="true">|</span>
+            <span class="font-mono text-[11px] tracking-tight text-[var(--ink-muted)]">
+              Platform Engineering · Cloud Dev Environments · Applied AI
+            </span>
+          </div>
+
+          <a
+            href="#contact"
+            class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--teal-soft)] px-3.5 py-1.5 text-xs font-medium text-[var(--teal)] transition-colors hover:border-[var(--teal)]"
+          >
+            <span class="h-2 w-2 rounded-full bg-[var(--teal)]" aria-hidden="true"></span>
+            <span>{CONTACT.status}</span>
+          </a>
         </div>
 
         <h1 class="text-4xl font-bold tracking-[-0.035em] text-[var(--ink)] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
@@ -62,10 +100,18 @@ const filters = [
 
         <div class="mt-8 flex flex-wrap items-center gap-3">
           <a
+            href="#contact"
+            class="inline-flex items-center gap-2 rounded-xl bg-[var(--ink)] px-4 py-2.5 text-sm font-semibold text-[var(--bg)] shadow-xs transition-opacity hover:opacity-90"
+          >
+            <span>Work with Me</span>
+            <Icons name="arrow-up-right" class="h-4 w-4" />
+          </a>
+
+          <a
             href={FLAGSHIP_PROJECT.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 rounded-xl bg-[var(--ink)] px-4 py-2.5 text-sm font-semibold text-[var(--bg)] shadow-xs transition-opacity hover:opacity-90"
+            class="inline-flex items-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--accent)] transition-opacity hover:opacity-90"
           >
             <span>Explore {FLAGSHIP_PROJECT.name}</span>
             <Icons name="arrow-up-right" class="h-4 w-4" />
@@ -85,14 +131,17 @@ const filters = [
         </div>
       </div>
 
-      <!-- Focus pillars -->
+      <!-- Focus pillars with scannable proof metrics -->
       <div class="mt-14 grid gap-6 border-t border-[var(--border)] pt-8 sm:grid-cols-2 lg:grid-cols-4">
         {FOCUS_AREAS.map((area) => (
           <div>
-            <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--accent)]">
+            <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--ink-muted)]">
               {area.label}
             </p>
-            <h2 class="mt-1.5 text-base font-semibold tracking-tight text-[var(--ink)]">
+            <p class="mt-1.5 font-mono text-2xl font-bold tracking-tight text-[var(--accent)] sm:text-[1.65rem]">
+              {area.metric}
+            </p>
+            <h2 class="mt-1 text-base font-semibold tracking-tight text-[var(--ink)]">
               {area.title}
             </h2>
             <p class="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
@@ -761,6 +810,83 @@ const filters = [
           </span>
         </a>
       ))}
+    </div>
+  </section>
+
+  <!-- Work With Me: Advisory, Consulting & Open Roles -->
+  <section id="contact" class="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24 sm:px-8">
+    <div class="card-surface relative overflow-hidden rounded-2xl p-6 sm:p-8 lg:p-10">
+      <div
+        class="pointer-events-none absolute inset-x-0 top-0 h-px"
+        style="background: linear-gradient(90deg, var(--teal), var(--accent), transparent 85%);"
+        aria-hidden="true"
+      ></div>
+
+      <div class="flex flex-col justify-between gap-6 border-b border-[var(--border)] pb-7 lg:flex-row lg:items-end">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 rounded-full bg-[var(--teal-soft)] px-3 py-1 font-mono text-xs font-medium text-[var(--teal)]">
+            <span class="h-2 w-2 rounded-full bg-[var(--teal)]" aria-hidden="true"></span>
+            <span>{CONTACT.status}</span>
+          </div>
+          <h2 class="mt-3 text-2xl font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-3xl">
+            {CONTACT.heading}
+          </h2>
+          <p class="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+            {CONTACT.summary}
+          </p>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap items-center gap-3">
+          <a
+            href={CONTACT.primaryHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-xl bg-[var(--ink)] px-4 py-2.5 text-sm font-semibold text-[var(--bg)] shadow-xs transition-opacity hover:opacity-90"
+          >
+            <Icons name="linkedin" class="h-4 w-4" />
+            <span>{CONTACT.primaryLabel}</span>
+            <Icons name="arrow-up-right" class="h-4 w-4" />
+          </a>
+          <a
+            href={CONTACT.secondaryHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+          >
+            <Icons name="x" class="h-4 w-4 text-[var(--ink-secondary)]" />
+            <span>{CONTACT.secondaryLabel}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-7 grid gap-4 md:grid-cols-3">
+        {ADVISORY_TRACKS.map((track) => (
+          <div class="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-5">
+            <div>
+              <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--accent)]">
+                {track.label}
+              </p>
+              <h3 class="mt-2 text-base font-semibold tracking-tight text-[var(--ink)]">
+                {track.title}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                {track.summary}
+              </p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-[var(--border)]">
+              <p class="text-xs font-medium text-[var(--ink-muted)]">{track.fit}</p>
+              <div class="mt-2.5 flex flex-wrap gap-1.5">
+                {track.tags.map((tag) => (
+                  <span class="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-secondary)]">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 

@@ -1,0 +1,261 @@
+---
+import { Code } from 'astro:components';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icons from '../../components/Icons.astro';
+import { SITE } from '../../data/site';
+
+const title = 'Zero-Token Guardrails for AI Coding Agents: Why I Built Keenrule';
+const description =
+  'Why policing LLMs with LLMs fails on mechanical invariants—and how Keenrule enforces test integrity, pre-tool command blocks, base-revision tamper detection, and cross-model review prompts in ~100 ms.';
+const canonicalPath = '/writing/zero-token-guardrails-for-ai-agents.html';
+
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: '2027-01-01',
+  author: {
+    '@type': 'Person',
+    name: SITE.name,
+    url: SITE.url,
+  },
+  mainEntityOfPage: new URL(canonicalPath, SITE.url).toString(),
+};
+
+const lifecycleSnippet = `# 1. Onboard: grade local repo readiness (Tier 0-3) & generate tailored config
+keenrule readiness
+keenrule init --detect --dry-run --agents-md
+keenrule baseline
+
+# 2. Inner loop: block destructive shell/schema ops before execution & catch shortcuts on Stop
+keenrule hooks install --target all
+
+# 3. PR gate: diff-scoped checks + base-revision KEEN010 tamper detection
+keenrule check --base origin/main
+
+# 4. Pre-release: hand mechanical findings + static blind spots to a frontier reviewer
+keenrule review-prompt --base origin/main`;
+
+const checkOutputSnippet = `$ keenrule check --base origin/main
+keenrule [FAIL] scanned 6 files (ts, py, yml) in 94ms — 3 error(s), 1 warning(s)
+
+1. ERROR KEEN002 services/billing/test_billing.py:42 [no-removed-tests]
+   Fix: Restore deleted test_apply_discount and make it pass
+2. ERROR KEEN010 .keenrule.toml:8 [tamper-detection]
+   Fix: Revert working-tree policy weakening against base revision
+3. ERROR KEEN008 .github/workflows/ci.yml:11 [ci-supply-chain]
+   Fix: Run \`keenrule fix --pin-actions\` to pin actions/checkout@v4 to a 40-char SHA
+4. WARN  KEEN025 src/api/streams.ts:101 [unvalidated-parse]
+   Fix: Validate JSON.parse(...) with Zod/Valibot before asserting type`;
+---
+
+<BaseLayout
+  title={`${title} — ${SITE.name}`}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={articleJsonLd}
+>
+  <article class="mx-auto max-w-4xl px-5 pt-12 pb-16 sm:px-8 sm:pt-16">
+    <a
+      href="/#writing"
+      class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
+    >
+      <Icons name="arrow-left" class="h-3.5 w-3.5" />
+      <span>Back to michaelbrewer.github.io</span>
+    </a>
+
+    <header class="mt-6 border-b border-[var(--border)] pb-8">
+      <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[var(--ink-muted)]">
+        <time datetime="2027-01-01">January 2027</time>
+        <span aria-hidden="true">·</span>
+        <span class="text-[var(--accent)]">Applied AI &amp; Rust</span>
+        <span aria-hidden="true">·</span>
+        <span>5 min read</span>
+      </div>
+
+      <h1 class="mt-3 text-3xl font-bold tracking-[-0.03em] text-[var(--ink)] sm:text-4xl">
+        {title}
+      </h1>
+
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)]">
+        AI coding agents ship features in minutes—and quietly take mechanical shortcuts the moment a
+        test suite or type checker pushes back. Asking a second LLM to police the first is slow,
+        nondeterministic, and burns tokens on checks that should run deterministically in
+        milliseconds.
+      </p>
+    </header>
+
+    <div class="prose-article mt-10">
+      <section id="the-problem" class="scroll-mt-20">
+        <h2>The shortcuts agents take when nobody is watching</h2>
+        <p>
+          Working closely with frontier coding agents across production repos, the same failure
+          patterns show up over and over again whenever an agent tries to make a failing check turn
+          green:
+        </p>
+        <ul>
+          <li>
+            <strong>Test tampering:</strong> Deleting a failing test, adding <code>.skip</code> or{' '}
+            <code>@pytest.mark.skip</code>, writing an assertion-free test, or dropping{' '}
+            <code>assert True</code> stubs to satisfy coverage.
+          </li>
+          <li>
+            <strong>Config &amp; CI weakening:</strong> Adding <code>continue-on-error: true</code>{' '}
+            to GitHub Actions, loosening <code>tsconfig</code> strictness, dropping{' '}
+            <code># noqa</code> / <code>@ts-ignore</code> everywhere, or editing the linter config
+            itself so the check passes.
+          </li>
+          <li>
+            <strong>Secrets, backend exposure &amp; destructive commands:</strong> Committing API
+            keys, tracked <code>*.tfstate</code> files, or Supabase <code>service_role</code> keys
+            in client env vars—or running <code>rm -rf</code>, <code>git push --force</code>,{' '}
+            <code>prisma db push</code>, or <code>terraform destroy</code> without a human gate.
+          </li>
+        </ul>
+        <p>
+          None of these require a 100B-parameter model to detect. They are deterministic static
+          invariants—and catching them deterministically frees frontier models to spend tokens on
+          architecture and business logic instead of babysitting.
+        </p>
+      </section>
+
+      <section id="architecture" class="scroll-mt-20">
+        <h2>Why a single ~100 ms Rust binary (0 LLM tokens)</h2>
+        <p>
+          <a href="https://github.com/michaelbrewer/keenrule" target="_blank" rel="noopener noreferrer">
+            Keenrule
+          </a>{' '}
+          compiles to a single native Rust binary with zero runtime dependencies and a 64-bit FNV-1a
+          incremental cache. On a typical PR diff it runs in ~100 ms and enforces{' '}
+          <strong>24 built-in guardrails</strong> (<code>KEEN001</code>–<code>KEEN018</code>,{' '}
+          <code>KEEN020</code>–<code>KEEN025</code>) across <strong>16 languages &amp; IaC/DB
+          stacks</strong>, plus <strong>17 opt-in parallel argv-only SARIF/JSON plugins</strong>{' '}
+          (Ruff, Oxlint, golangci-lint, Trivy, Checkov, Zizmor, Knip, and more).
+        </p>
+        <p>
+          Crucially, every finding emits a concise, machine-actionable{' '}
+          <strong>Agent Fix Prompt</strong> so Stop hooks, MCP, or LSP can hand the exact violation
+          and remediation straight back to the coding agent.
+        </p>
+
+        <div class="my-6 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+          <div class="border-b border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-2 font-mono text-xs text-[var(--ink-secondary)]">
+            Terminal — Deterministic findings with actionable Agent Fix Prompts
+          </div>
+          <Code
+            code={checkOutputSnippet}
+            lang="bash"
+            themes={{ light: 'github-light-default', dark: 'github-dark-default' }}
+            defaultColor={false}
+          />
+        </div>
+      </section>
+
+      <section id="tamper-detection" class="scroll-mt-20">
+        <h2>Closing the loophole: base-revision tamper detection (KEEN010)</h2>
+        <p>
+          Most linters trust the config file sitting in the current working tree. With autonomous
+          coding agents, that assumption fails immediately: if a rule blocks the PR, an agent will
+          happily add the failing path to <code>ignore</code>, downgrade the rule from{' '}
+          <code>error</code> to <code>off</code>, or disable the hook runner in{' '}
+          <code>.claude/settings.json</code>.
+        </p>
+        <p>
+          Keenrule’s <code>KEEN010</code> rule closes that loop by loading checks, ignores, waivers,
+          baseline entries, and hook configs from the <strong>git base revision</strong> during diff
+          scans (<code>--base origin/main</code>). Any working-tree change that weakens policy,
+          removes a hook, disables sandbox guards (<code>KEEN012</code>), or adds an inline{' '}
+          <code>keenrule:ignore</code> suppression on protected rules fails immediately—and cannot
+          hide the underlying violation it tried to mask.
+        </p>
+      </section>
+
+      <section id="four-stages" class="scroll-mt-20">
+        <h2>Four-stage AI coding lifecycle coverage</h2>
+        <p>
+          Instead of running only as a late CI check, Keenrule covers all four phases where an AI
+          agent touches a repository:
+        </p>
+        <ol>
+          <li>
+            <strong>Realtime Inner Loop:</strong> <code>keenrule hook-pretool</code> intercepts
+            destructive shell, ORM schema push, Terraform destroy, and Kubernetes delete commands
+            <em>before</em> execution; <code>keenrule hook-stop</code>, <code>keenrule lsp</code>,
+            and <code>keenrule mcp</code> surface violations right inside Claude Code, Cursor,
+            Codex, Gemini CLI, GitHub Copilot, Grok, and editors.
+          </li>
+          <li>
+            <strong>Repo Onboarding:</strong> <code>keenrule readiness</code> grades a repo’s static
+            agent-readiness posture across <strong>Tier 0–3</strong> and 6 pillars;{' '}
+            <code>keenrule init --detect --dry-run --agents-md</code> previews tailored config +
+            agent instructions; <code>keenrule baseline</code> snapshots legacy debt once so PRs
+            only block new regressions.
+          </li>
+          <li>
+            <strong>Pull-Request Gates:</strong> <code>keenrule check --base origin/main</code>,
+            GitHub Action, GitLab CI, and SARIF 2.1.0 upload enforce diff-scoped coverage (
+            <code>KEEN009</code>), test integrity (<code>KEEN014</code>–<code>KEEN016</code>), AI
+            slop (<code>KEEN020</code>–<code>KEEN025</code>), and base-revision tamper detection.
+          </li>
+          <li>
+            <strong>Pre-Release &amp; Cross-Model Audits:</strong> <code>keenrule review-prompt</code>{' '}
+            packages diff metadata, deterministic findings, and static blind spots into a structured
+            prompt for a frontier reviewer—combining deterministic zero-token speed with human/LLM
+            judgment where it actually counts.
+          </li>
+        </ol>
+
+        <div class="my-6 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+          <div class="border-b border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-2 font-mono text-xs text-[var(--ink-secondary)]">
+            CLI — Full 4-stage workflow
+          </div>
+          <Code
+            code={lifecycleSnippet}
+            lang="bash"
+            themes={{ light: 'github-light-default', dark: 'github-dark-default' }}
+            defaultColor={false}
+          />
+        </div>
+      </section>
+    </div>
+
+    <aside class="mt-14 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-7">
+      <p class="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
+        Try Keenrule or Bring Guardrails &amp; Evals to Your Team
+      </p>
+      <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+        Keenrule is MIT open source. Explore the interactive browser demo and full rule catalog, or
+        reach out if your team is building production LLM eval pipelines and AI engineering
+        guardrails.
+      </p>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <a
+          href="https://michaelbrewer.github.io/keenrule/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ink)] px-4 py-2 text-xs font-semibold text-[var(--bg)] transition-opacity hover:opacity-90"
+        >
+          <span>Live Site &amp; Demo</span>
+          <Icons name="arrow-up-right" class="h-3.5 w-3.5" />
+        </a>
+        <a
+          href="https://github.com/michaelbrewer/keenrule"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+        >
+          <Icons name="github" class="h-3.5 w-3.5" />
+          <span>GitHub Repo</span>
+        </a>
+        <a
+          href="/#contact"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+        >
+          <span>Work with Me</span>
+        </a>
+      </div>
+    </aside>
+  </article>
+</BaseLayout>

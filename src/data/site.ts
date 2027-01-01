@@ -89,6 +89,14 @@ export interface CareerProject {
   stack: string[];
 }
 
+export interface AdvisoryTrack {
+  label: string;
+  title: string;
+  summary: string;
+  fit: string;
+  tags: string[];
+}
+
 export interface WritingItem {
   title: string;
   description: string;
@@ -131,25 +139,72 @@ export const SOCIALS: SocialLink[] = [
 export const FOCUS_AREAS = [
   {
     label: '01 · Platform Scale',
-    title: '3,500+ Users on Coder',
-    detail: 'Scaled Coder & Fiserv’s Internal Developer Platform as VP / Architecture Fellow and Expert Engineer.',
+    metric: '3,500+',
+    title: 'Enterprise Devs on Coder',
+    detail:
+      'Scaled Coder & Fiserv’s Internal Developer Platform as VP / Architecture Fellow (Top ~100 of 18,000 Expert Engineer).',
   },
   {
-    label: '02 · Applied AI',
-    title: 'Startups, Evals & Guardrails',
-    detail: 'Helping startups ship reliable LLM eval pipelines (Clara) and building Rust guardrails for AI agents (Keenrule).',
+    label: '02 · Upstream OSS',
+    metric: '36 PRs',
+    title: 'Merged into Coder',
+    detail:
+      'Direct upstream contributions across Coder core server/CLI, offline module registry & proxy-safe envbuilder.',
   },
   {
-    label: '03 · 0-to-1 Builder',
-    title: 'Founding Engineering',
-    detail: 'Sole iOS developer and Head of Engineering at Gyft, scaling product, architecture, and team through acquisition.',
+    label: '03 · Applied AI',
+    metric: '0 Tokens',
+    title: 'Evals & Agent Guardrails',
+    detail:
+      'Shipped production LLM eval suites & Braintrust CI gates (Clara) and built sub-second Rust guardrails (Keenrule).',
   },
   {
-    label: '04 · Solutions Architecture',
-    title: 'Enterprise Consulting',
-    detail: 'Client-facing solutions architecture across 9 Knots, CPA Global & Atlantis Forge—turning constraints into outcomes.',
+    label: '04 · 0-to-1 Builder',
+    metric: '0 → Exit',
+    title: 'Founding & Advisory',
+    detail:
+      'Sole iOS developer and Head of Engineering at Gyft through acquisition; now partnering with startups on architecture & AI.',
   },
 ] as const;
+
+export const CONTACT = {
+  status: 'Open to Principal/Staff Roles & Advisory',
+  heading: 'Work With Me',
+  summary:
+    'Independent since Oct 2026—building Keenrule, partnering with early-stage founders on Applied AI and 0-to-1 product engineering, and open to Principal/Staff Platform Engineering, Developer Experience (Coder), or hands-on advisory engagements.',
+  // Swap primaryHref to mailto: or a Cal.com/Calendly booking link anytime.
+  primaryLabel: 'Message on LinkedIn',
+  primaryHref: 'https://www.linkedin.com/in/brewermike/',
+  secondaryLabel: 'DM on X (@mikepb78)',
+  secondaryHref: 'https://x.com/mikepb78',
+} as const;
+
+export const ADVISORY_TRACKS: AdvisoryTrack[] = [
+  {
+    label: '01 · Cloud Dev Environments & IDP',
+    title: 'Coder & Enterprise Developer Platforms',
+    summary:
+      'Taking Coder from pilot to thousands of developers: air-gapped & proxy-restricted templates, self-service Terraform platform products, workspace observability, and AI SDLC harnesses.',
+    fit: 'Best for DevEx / CDE vendors (Coder) & enterprise platform teams',
+    tags: ['Coder', 'Terraform', 'IDP', 'Air-Gapped', 'AI SDLC'],
+  },
+  {
+    label: '02 · Applied AI Engineering',
+    title: 'Production LLM Evals & Agent Guardrails',
+    summary:
+      'Replacing vibe-based prompt tweaks with automated eval harnesses, Braintrust/CI release gates, and deterministic zero-token static guardrails so teams ship AI features daily without regressions.',
+    fit: 'Best for AI-native & regulated startups (FinTech, HealthTech)',
+    tags: ['LLM Evals', 'Braintrust', 'Prompt CI', 'Keenrule', 'Rust'],
+  },
+  {
+    label: '03 · Fractional & Startup Consulting',
+    title: '0-to-1 Architecture & Technical Execution',
+    summary:
+      'Hands-on founding-stage partner for shipping mobile/web/cloud MVPs, untangling thorny architecture constraints, and designing practical engineering hiring loops with real scorecards.',
+    fit: 'Best for seed/Series A founders & community-driven products',
+    tags: ['0-to-1 MVP', 'Cloud / AWS', 'Mobile', 'Hiring Loops'],
+  },
+];
 
 export const WORK_EXPERIENCE: WorkExperience[] = [
   {
@@ -492,6 +547,24 @@ export const CAREER_PROJECTS: CareerProject[] = [
 ];
 
 export const WRITING_ITEMS: WritingItem[] = [
+  {
+    title: 'Scaling Coder to 3,500+ Enterprise Developers (and 36 Upstream PRs)',
+    description:
+      'Field notes from running Coder inside a regulated enterprise IDP: air-gapped VS Code extensions, proxy devcontainer builds, CLI hardening, and operational diagnostics.',
+    href: '/writing/scaling-coder-and-upstream-prs.html',
+    dateLabel: 'Jan 2027',
+    tag: 'Coder & IDP',
+    external: false,
+  },
+  {
+    title: 'Zero-Token Guardrails for AI Coding Agents: Why I Built Keenrule',
+    description:
+      'Why policing LLMs with LLMs fails on mechanical invariants—and how a ~100 ms Rust binary enforces test integrity, pre-tool blocks, base-revision tamper detection, and cross-model review prompts.',
+    href: '/writing/zero-token-guardrails-for-ai-agents.html',
+    dateLabel: 'Jan 2027',
+    tag: 'Applied AI',
+    external: false,
+  },
   {
     title: 'Keenrule — Documentation & Interactive Demo',
     description:

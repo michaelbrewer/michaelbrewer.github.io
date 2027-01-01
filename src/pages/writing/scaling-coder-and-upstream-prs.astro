@@ -1,0 +1,392 @@
+---
+import { Code } from 'astro:components';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icons from '../../components/Icons.astro';
+import { SITE } from '../../data/site';
+
+const title = 'Scaling Coder to 3,500+ Enterprise Developers (and 36 Upstream PRs)';
+const description =
+  'Field notes from running Coder cloud development environments inside a regulated enterprise IDP: air-gapped VS Code extensions, proxy devcontainers, CLI hardening, and fleet diagnostics.';
+const canonicalPath = '/writing/scaling-coder-and-upstream-prs.html';
+
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: '2027-01-01',
+  author: {
+    '@type': 'Person',
+    name: SITE.name,
+    url: SITE.url,
+  },
+  mainEntityOfPage: new URL(canonicalPath, SITE.url).toString(),
+};
+
+const hclSnippet = `module "code-server" {
+  source  = "registry.coder.com/modules/code-server/coder"
+  version = "~> 1.0"
+
+  agent_id       = coder_agent.main.id
+  offline        = true
+  use_cached     = true
+  extensions_dir = "/opt/coder/extensions"
+  order          = 1
+
+  # Auto-installs workspace-recommended extensions from .vscode/extensions.json
+  # without reaching out to the public marketplace on every startup.
+  auto_install_extensions = true
+}`;
+
+const envbuilderSnippet = `# Enterprise devcontainer builds behind a corporate HTTP proxy (coder/envbuilder#106)
+ENVBUILDER_GIT_URL="https://git.corp.internal/platform/service.git"
+ENVBUILDER_GIT_HTTP_PROXY_URL="http://proxy.corp.internal:8080"
+ENVBUILDER_CACHE_REPO="registry.corp.internal/coder/envbuilder-cache"`;
+---
+
+<BaseLayout
+  title={`${title} — ${SITE.name}`}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={articleJsonLd}
+>
+  <article class="mx-auto max-w-4xl px-5 pt-12 pb-16 sm:px-8 sm:pt-16">
+    <a
+      href="/#writing"
+      class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
+    >
+      <Icons name="arrow-left" class="h-3.5 w-3.5" />
+      <span>Back to michaelbrewer.github.io</span>
+    </a>
+
+    <header class="mt-6 border-b border-[var(--border)] pb-8">
+      <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[var(--ink-muted)]">
+        <time datetime="2027-01-01">January 2027</time>
+        <span aria-hidden="true">·</span>
+        <span class="text-[var(--accent)]">Coder &amp; IDP</span>
+        <span aria-hidden="true">·</span>
+        <span>5 min read</span>
+      </div>
+
+      <h1 class="mt-3 text-3xl font-bold tracking-[-0.03em] text-[var(--ink)] sm:text-4xl">
+        {title}
+      </h1>
+
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)]">
+        Running a cloud development environment for 20 early adopters is easy. Scaling Coder to
+        3,500+ enterprise developers inside a regulated FinTech Internal Developer Platform exposes
+        every edge case in proxies, air-gapped IDE tooling, CLI security, and workspace diagnostics.
+        Rather than maintaining internal forks, we pushed 36 fixes directly upstream.
+      </p>
+    </header>
+
+    <div class="prose-article mt-10">
+      <section id="why-upstream" class="scroll-mt-20">
+        <h2>Why we contributed upstream instead of forking</h2>
+        <p>
+          At Fiserv, moving engineers off heavily locked-down workstations onto Coder cloud dev
+          environments cut local iteration loops from minutes or hours down to seconds—and gave us a
+          consistent foundation for our AI SDLC harnesses. Once adoption crossed into the thousands,
+          every sharp edge in a Terraform module or CLI flow multiplied across hundreds of teams.
+        </p>
+        <p>
+          Forking Coder modules or patching install scripts internally feels faster on day one, then
+          turns into upgrade debt on day ninety. Every time we hit an enterprise constraint—offline
+          extension caches, corporate Git proxies, missing container utilities, or CLI auth
+          friction—we contributed the fix back to{' '}
+          <a
+            href="https://github.com/coder/coder/pulls?q=is%3Apr+author%3Amichaelbrewer"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            coder/coder
+          </a>
+          ,{' '}
+          <a
+            href="https://github.com/coder/modules/pulls?q=is%3Apr+author%3Amichaelbrewer"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            coder/modules
+          </a>
+          , and{' '}
+          <a
+            href="https://github.com/coder/envbuilder/pull/106"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            coder/envbuilder
+          </a>
+          .
+        </p>
+      </section>
+
+      <section id="air-gapped-last-mile" class="scroll-mt-20">
+        <h2>1. Air-gapped workspaces break on the “last mile”</h2>
+        <p>
+          Base container images are easy to mirror into a private registry. What actually breaks
+          first-run onboarding in regulated networks is everything a workspace script tries to fetch
+          at boot time: VS Code extensions, marketplace metadata, CLI installers, and devcontainer
+          Git clones.
+        </p>
+        <ul>
+          <li>
+            <strong>Offline &amp; cached VS Code / code-server modules:</strong> Added{' '}
+            <code>offline</code> support (
+            <a href="https://github.com/coder/modules/pull/184" target="_blank" rel="noopener noreferrer">
+              modules#184
+            </a>
+            ), configurable <code>extensions_dir</code> (
+            <a href="https://github.com/coder/modules/pull/205" target="_blank" rel="noopener noreferrer">
+              modules#205
+            </a>
+            ), automatic installs from repo-level <code>.vscode/extensions.json</code> (
+            <a href="https://github.com/coder/modules/pull/231" target="_blank" rel="noopener noreferrer">
+              modules#231
+            </a>
+            ), parity for <code>vscode-web</code> (
+            <a href="https://github.com/coder/modules/pull/235" target="_blank" rel="noopener noreferrer">
+              modules#235
+            </a>
+            ), plus startup speedups that skip already-installed extensions and handle missing
+            folders cleanly (
+            <a href="https://github.com/coder/modules/pull/252" target="_blank" rel="noopener noreferrer">
+              #252
+            </a>
+            ,{' '}
+            <a href="https://github.com/coder/modules/pull/259" target="_blank" rel="noopener noreferrer">
+              #259
+            </a>
+            ,{' '}
+            <a href="https://github.com/coder/modules/pull/278" target="_blank" rel="noopener noreferrer">
+              #278
+            </a>
+            ).
+          </li>
+          <li>
+            <strong>Proxy-aware devcontainer builds:</strong> Added Git HTTP proxy options to{' '}
+            <code>envbuilder</code> (
+            <a href="https://github.com/coder/envbuilder/pull/106" target="_blank" rel="noopener noreferrer">
+              envbuilder#106
+            </a>
+            ) so devcontainer builds could clone repos cleanly behind corporate proxies without
+            custom wrapper images.
+          </li>
+          <li>
+            <strong>Minimal base images without jq:</strong> Opened a <code>python3</code> fallback
+            for <code>code-server</code> extension parsing when minimal containers omit{' '}
+            <code>jq</code> (
+            <a href="https://github.com/coder/registry/pull/1389" target="_blank" rel="noopener noreferrer">
+              registry#1389
+            </a>
+            ).
+          </li>
+        </ul>
+
+        <div class="my-6 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+          <div class="border-b border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-2 font-mono text-xs text-[var(--ink-secondary)]">
+            main.tf — Offline, cached code-server module pattern
+          </div>
+          <Code
+            code={hclSnippet}
+            lang="hcl"
+            themes={{ light: 'github-light-default', dark: 'github-dark-default' }}
+            defaultColor={false}
+          />
+        </div>
+
+        <div class="my-6 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+          <div class="border-b border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-2 font-mono text-xs text-[var(--ink-secondary)]">
+            envbuilder — Corporate proxy Git configuration
+          </div>
+          <Code
+            code={envbuilderSnippet}
+            lang="bash"
+            themes={{ light: 'github-light-default', dark: 'github-dark-default' }}
+            defaultColor={false}
+          />
+        </div>
+      </section>
+
+      <section id="security-and-cli" class="scroll-mt-20">
+        <h2>2. Security &amp; CLI polish multiply at 3,500+ seats</h2>
+        <p>
+          Small paper cuts in the CLI become real security or support tickets when thousands of
+          engineers screen-share during pairing sessions or automate workspace creation in scripts:
+        </p>
+        <ul>
+          <li>
+            <strong>Masked login tokens:</strong> Updated <code>coder login</code> to mask tokens on
+            input so credentials aren’t echoed in plain text during pairing or terminal recordings (
+            <a href="https://github.com/coder/coder/pull/12948" target="_blank" rel="noopener noreferrer">
+              coder#12948
+            </a>
+            ).
+          </li>
+          <li>
+            <strong>Optional external auth handling:</strong> Fixed CLI workspace creation to skip
+            optional <code>coder_external_auth</code> providers instead of blocking developers who
+            didn’t need secondary integrations (
+            <a href="https://github.com/coder/coder/pull/13368" target="_blank" rel="noopener noreferrer">
+              coder#13368
+            </a>
+            ).
+          </li>
+          <li>
+            <strong>Pinned installs &amp; proxy operations:</strong> Fixed{' '}
+            <code>install.sh --version</code> version pinning (
+            <a href="https://github.com/coder/coder/pull/12873" target="_blank" rel="noopener noreferrer">
+              coder#12873
+            </a>
+            ), documented running <code>workspace-proxy</code> as a <code>systemd</code> service (
+            <a href="https://github.com/coder/coder/pull/12810" target="_blank" rel="noopener noreferrer">
+              coder#12810
+            </a>
+            ), and added the service banner to the workspace page so maintenance notices stay
+            visible where developers actually work (
+            <a href="https://github.com/coder/coder/pull/12381" target="_blank" rel="noopener noreferrer">
+              coder#12381
+            </a>
+            ).
+          </li>
+        </ul>
+      </section>
+
+      <section id="polyglot-ergonomics" class="scroll-mt-20">
+        <h2>3. Polyglot ergonomics beat one-size-fits-all templates</h2>
+        <p>
+          Enterprise adoption stalls if Java, .NET, Python, and TypeScript teams feel forced into an
+          unfamiliar workflow. Removing friction across IDEs and Git hosts mattered as much as raw
+          infrastructure speed:
+        </p>
+        <ul>
+          <li>
+            Added <strong>JetBrains Rider</strong> support and IDE version updates in{' '}
+            <code>jetbrains-gateway</code> (
+            <a href="https://github.com/coder/modules/pull/186" target="_blank" rel="noopener noreferrer">
+              modules#186
+            </a>
+            ,{' '}
+            <a href="https://github.com/coder/modules/pull/191" target="_blank" rel="noopener noreferrer">
+              #191
+            </a>
+            ,{' '}
+            <a href="https://github.com/coder/modules/pull/220" target="_blank" rel="noopener noreferrer">
+              #220
+            </a>
+            ) alongside <code>vscode-web</code> settings customization (
+            <a href="https://github.com/coder/modules/pull/195" target="_blank" rel="noopener noreferrer">
+              #195
+            </a>
+            ).
+          </li>
+          <li>
+            Made <code>git-clone</code> accept pasted GitHub and GitLab <code>/tree/branch</code>{' '}
+            browser URLs directly (
+            <a href="https://github.com/coder/modules/pull/210" target="_blank" rel="noopener noreferrer">
+              modules#210
+            </a>
+            ) and allowed blank <code>owner_email</code> in <code>git-config</code> (
+            <a href="https://github.com/coder/modules/pull/222" target="_blank" rel="noopener noreferrer">
+              #222
+            </a>
+            ).
+          </li>
+          <li>
+            Added deterministic ordering to <code>coder_app</code> and <code>coder_parameter</code>{' '}
+            modules (
+            <a href="https://github.com/coder/modules/pull/177" target="_blank" rel="noopener noreferrer">
+              #177
+            </a>
+            ,{' '}
+            <a href="https://github.com/coder/modules/pull/208" target="_blank" rel="noopener noreferrer">
+              #208
+            </a>
+            ,{' '}
+            <a href="https://github.com/coder/modules/pull/223" target="_blank" rel="noopener noreferrer">
+              #223
+            </a>
+            ) so workspace dashboards stay consistent across templates.
+          </li>
+        </ul>
+      </section>
+
+      <section id="fleet-diagnostics" class="scroll-mt-20">
+        <h2>4. What still matters most at fleet scale: diagnostics &amp; live policy</h2>
+        <p>
+          Two recent upstream PRs reflect the operational problems that only show up once a Coder
+          deployment becomes mission-critical infrastructure:
+        </p>
+        <ul>
+          <li>
+            <strong>Pre-connection agent bootstrap diagnostics (</strong>
+            <a href="https://github.com/coder/coder/pull/33341" target="_blank" rel="noopener noreferrer">
+              coder#33341
+            </a>
+            <strong>):</strong> When a workspace fails before the Coder agent dials home—DNS, proxy,
+            TLS cert, or startup script failure—developers only see a hanging “connecting” state.
+            Surfacing bootstrap diagnostics before connection eliminates the single most frustrating
+            class of support tickets.
+          </li>
+          <li>
+            <strong>Live autostop TTL updates on running builds (</strong>
+            <a href="https://github.com/coder/coder/pull/33339" target="_blank" rel="noopener noreferrer">
+              coder#33339
+            </a>
+            <strong>):</strong> Cost governance at 3,500+ workspaces depends on autostop policies
+            taking effect cleanly without forcing developers to stop and rebuild active sessions.
+          </li>
+        </ul>
+      </section>
+
+      <section id="takeaways" class="scroll-mt-20">
+        <h2>Takeaways for platform teams rolling out CDEs</h2>
+        <ol>
+          <li>
+            <strong>Treat templates as self-service IaC products, not scripts.</strong> Versioned,
+            composable Terraform modules let platform engineers fix a proxy or extension issue once
+            for every team.
+          </li>
+          <li>
+            <strong>Optimize time-to-first-edit under real corporate network rules.</strong> Test
+            every template with public internet egress blocked before inviting your first 100 users.
+          </li>
+          <li>
+            <strong>Invest in upstream fixes early.</strong> Upstream contributions pay compound
+            interest on every release upgrade and build direct trust with the vendor engineering
+            team.
+          </li>
+        </ol>
+      </section>
+    </div>
+
+    <aside class="mt-14 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-7">
+      <p class="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
+        Scaling Coder or an Internal Developer Platform?
+      </p>
+      <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+        I partner with platform engineering orgs, CDE teams, and startups on Coder architecture,
+        self-service IaC platforms, and AI SDLC developer harnesses.
+      </p>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <a
+          href="/#contact"
+          class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ink)] px-4 py-2 text-xs font-semibold text-[var(--bg)] transition-opacity hover:opacity-90"
+        >
+          <span>Work with Me</span>
+          <Icons name="arrow-up-right" class="h-3.5 w-3.5" />
+        </a>
+        <a
+          href="https://github.com/coder/coder/pulls?q=is%3Apr+author%3Amichaelbrewer"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+        >
+          <Icons name="github" class="h-3.5 w-3.5" />
+          <span>View Coder PRs</span>
+        </a>
+      </div>
+    </aside>
+  </article>
+</BaseLayout>

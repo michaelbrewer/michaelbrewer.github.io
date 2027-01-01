@@ -11,14 +11,29 @@ function readDist(relPath) {
   return fs.readFileSync(fullPath, 'utf8');
 }
 
-test('core pages and legacy URL are emitted', () => {
+test('core pages, new writing posts, SEO files, and legacy URL are emitted', () => {
   const indexHtml = readDist('index.html');
   const postHtml = readDist('2021/03/07/getting-started.html');
+  const coderPostHtml = readDist('writing/scaling-coder-and-upstream-prs.html');
+  const keenrulePostHtml = readDist('writing/zero-token-guardrails-for-ai-agents.html');
   const notFoundHtml = readDist('404.html');
+  const robotsTxt = readDist('robots.txt');
+  const sitemapXml = readDist('sitemap.xml');
 
   assert.match(indexHtml, /<title>Michael Brewer/);
+  assert.match(indexHtml, /property="og:image" content="https:\/\/michaelbrewer\.github\.io\/og-card\.png"/);
+  assert.match(indexHtml, /application\/ld\+json/);
+  assert.match(indexHtml, /"@type":"Person"/);
   assert.match(postHtml, /Building AWS Lambdas in Python/);
+  assert.match(coderPostHtml, /Scaling Coder to 3,500\+ Enterprise Developers/);
+  assert.match(coderPostHtml, /class="astro-code/);
+  assert.match(keenrulePostHtml, /Zero-Token Guardrails for AI Coding Agents/);
+  assert.match(keenrulePostHtml, /class="astro-code/);
   assert.match(notFoundHtml, /Page not found/);
+  assert.match(robotsTxt, /Sitemap: https:\/\/michaelbrewer\.github\.io\/sitemap\.xml/);
+  assert.match(sitemapXml, /scaling-coder-and-upstream-prs\.html/);
+  assert.match(sitemapXml, /zero-token-guardrails-for-ai-agents\.html/);
+  assert.ok(fs.existsSync(path.join(distDir, 'og-card.png')), 'Expected dist/og-card.png to exist');
 });
 
 test('deprecated analytics removed and required links present', () => {
@@ -56,6 +71,9 @@ test('deprecated analytics removed and required links present', () => {
     'https://michaelbrewer.github.io/keenrule/',
     'https://github.com/michaelbrewer/keenrule',
     'KEEN001',
+    'Work With Me',
+    '/writing/scaling-coder-and-upstream-prs.html',
+    '/writing/zero-token-guardrails-for-ai-agents.html',
     'https://github.com/michaelbrewer/md-previewer',
     'https://github.com/michaelbrewer/md-previewer-windows',
     'https://github.com/michaelbrewer/elsewhen-mac',
@@ -82,7 +100,13 @@ test('migrated 2021 Powertools post renders syntax-highlighted code and all gist
 });
 
 test('all root-relative internal assets and links resolve inside dist/', () => {
-  const htmlFiles = ['index.html', '2021/03/07/getting-started.html', '404.html'];
+  const htmlFiles = [
+    'index.html',
+    'writing/scaling-coder-and-upstream-prs.html',
+    'writing/zero-token-guardrails-for-ai-agents.html',
+    '2021/03/07/getting-started.html',
+    '404.html',
+  ];
   const attrPattern = /\b(?:href|src)="(\/[^"#?]*)"/g;
 
   for (const file of htmlFiles) {
