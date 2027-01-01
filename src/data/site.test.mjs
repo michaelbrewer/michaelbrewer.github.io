@@ -27,3 +27,11 @@ test('all external URLs in src/data/site.ts use https and parse cleanly', () => 
     assert.equal(parsed.protocol, 'https:', `Expected https URL, got ${rawUrl}`);
   }
 });
+
+test('open-source spotlight includes Coder upstream contributions and Fiserv scale', () => {
+  assert.match(source, /heading:\s*'Coder Upstream Open Source'/);
+  assert.match(source, /3,500\+/);
+  assert.match(source, /https:\/\/github\.com\/coder\/coder\/pulls\?q=is%3Apr\+author%3Amichaelbrewer/);
+  assert.match(source, /https:\/\/github\.com\/coder\/modules\/pulls\?q=is%3Apr\+author%3Amichaelbrewer/);
+  assert.match(source, /https:\/\/github\.com\/coder\/envbuilder\/pull\/106/);
+});

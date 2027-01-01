@@ -29,11 +29,18 @@ export interface WorkExperience {
   urlLabel: string;
   period: string;
   domain: string;
-  badge?: string;
+  badges?: string[];
   role: string;
   summary: string;
   pillars: WorkPillar[];
   stack: string[];
+}
+
+export interface CoderContributionArea {
+  repo: string;
+  counts: string;
+  href: string;
+  summary: string;
 }
 
 export interface Recommendation {
@@ -93,11 +100,11 @@ export interface WritingItem {
 
 export const SITE = {
   name: 'Michael Brewer',
-  role: 'Applied AI & Platform Architect',
+  role: 'Platform Architect & Applied AI Engineer',
   location: 'San Diego, CA',
   url: 'https://michaelbrewer.github.io',
-  headline: 'Building deterministic AI guardrails, eval systems, and native desktop craft.',
-  bio: 'Pragmatic software architect and applied AI engineer in San Diego—former VP / Architecture Fellow at Fiserv and Applied AI Engineer at Clara—focused on LLM evals, platform engineering, and zero-dependency tools in Rust and Swift.',
+  headline: 'Scaling developer platforms, cloud dev environments, and reliable AI systems.',
+  bio: 'Pragmatic architect, founding-stage engineer, and Applied AI builder in San Diego. Scaled Coder to 3,500+ enterprise developers on Fiserv’s Internal Developer Platform, contributed 36 merged PRs upstream to Coder, helped build Gyft from early startup through acquisition, and now partner with startups on Applied AI and deterministic agent guardrails.',
 } as const;
 
 export const SOCIALS: SocialLink[] = [
@@ -123,19 +130,24 @@ export const SOCIALS: SocialLink[] = [
 
 export const FOCUS_AREAS = [
   {
-    label: '01 · AI Reliability',
-    title: 'Guardrails & Evals',
-    detail: 'Deterministic static checks for AI coding agents and CI-gated LLM evaluation pipelines.',
+    label: '01 · Platform Scale',
+    title: '3,500+ Users on Coder',
+    detail: 'Scaled Coder & Fiserv’s Internal Developer Platform as VP / Architecture Fellow and Expert Engineer.',
   },
   {
-    label: '02 · Platform Engineering',
-    title: 'Cloud Dev & AI SDLC',
-    detail: 'Infrastructure-as-Code platform products, Coder cloud workspaces, and SDLC automation.',
+    label: '02 · Applied AI',
+    title: 'Startups, Evals & Guardrails',
+    detail: 'Helping startups ship reliable LLM eval pipelines (Clara) and building Rust guardrails for AI agents (Hawk).',
   },
   {
-    label: '03 · Native Craft',
-    title: 'macOS & Windows Utilities',
-    detail: 'Offline, zero-dependency desktop apps in Swift, Rust, Core Audio, and WebView2.',
+    label: '03 · 0-to-1 Builder',
+    title: 'Founding Engineering',
+    detail: 'Sole iOS developer and Head of Engineering at Gyft, scaling product, architecture, and team through acquisition.',
+  },
+  {
+    label: '04 · Solutions Architecture',
+    title: 'Enterprise Consulting',
+    detail: 'Client-facing solutions architecture across 9 Knots, CPA Global & Atlantis Forge—turning constraints into outcomes.',
   },
 ] as const;
 
@@ -144,11 +156,11 @@ export const WORK_EXPERIENCE: WorkExperience[] = [
     company: 'Clara',
     url: 'https://askclara.com',
     urlLabel: 'askclara.com',
-    period: 'Jul 2026 – Oct 2026',
+    period: 'Jul 2026 – Oct 2026 · Applied AI & Startups',
     domain: 'AI-Native Healthcare',
     role: 'Applied AI Engineer',
     summary:
-      'Engineered production LLM evaluation systems, automated prompt release pipelines, and observability powering Clara’s patient-facing clinical assistant.',
+      'Partnering with early-stage teams on production Applied AI—at Clara, engineered the LLM evaluation architecture, automated prompt release pipelines, and hiring foundations behind their patient-facing clinical assistant.',
     pillars: [
       {
         title: 'Patient-Facing AI Evaluation System',
@@ -161,9 +173,9 @@ export const WORK_EXPERIENCE: WorkExperience[] = [
           'Transitioned production AI prompts from Langfuse to Braintrust with automated registry sync and CI approval gates, enabling daily auto-deploys from main.',
       },
       {
-        title: 'Engineering Hiring & Bar Raising',
+        title: 'Engineering Hiring & Startup Execution',
         summary:
-          'Led end-to-end engineering hiring across key roles, designing practical screening kits and structured evaluation scorecards.',
+          'Led end-to-end engineering hiring across key roles, designing practical screening kits and structured scorecards while shipping fast in a regulated HIPAA environment.',
       },
     ],
     stack: ['LLM Evals', 'Braintrust', 'Prompt Ops', 'Python', 'Django', 'CI/CD', 'HIPAA'],
@@ -174,32 +186,78 @@ export const WORK_EXPERIENCE: WorkExperience[] = [
     urlLabel: 'fiserv.com',
     period: 'Oct 2021 – Sep 2026 · 5 yrs',
     domain: 'Enterprise FinTech',
-    badge: 'Expert Engineer · Top ~100 of 18,000',
+    badges: ['Expert Engineer · Top ~100 of 18,000', '3,500+ Coder Users'],
     role: 'VP / Architecture Fellow',
     summary:
-      'Hands-on platform architect driving Infrastructure-as-Code platform products, cloud development environments, and AI-enabled SDLC automation across Fiserv’s global engineering organization.',
+      'Enterprise architect and hands-on platform leader building Fiserv’s Internal Developer Platform (IDP), scaling Coder cloud development environments to 3,500+ developers, and laying the foundations for an AI-assisted enterprise SDLC.',
     pillars: [
       {
-        title: 'IaC Consumable Platform Products',
+        title: 'Scaling Coder to 3,500+ Enterprise Developers',
         summary:
-          'Spearheaded the transformation of Platform Engineering toward self-service, Infrastructure-as-Code platform products that improved developer speed, quality, and cost efficiency.',
+          'Architected and scaled Coder cloud development environments across Fiserv’s IDP—cutting local iteration from minutes/hours to seconds and building reusable AI harnesses that form core elements of Fiserv’s AI SDLC.',
       },
       {
-        title: 'Cloud Dev Environments & AI Harnesses',
+        title: 'Internal Developer Platform & IaC Products',
         summary:
-          'Scaled Coder cloud development environments to shrink local iteration from minutes/hours to seconds, and built reusable AI harnesses forming core foundations of Fiserv’s AI SDLC.',
+          'Spearheaded the shift of Platform Engineering to self-service, Infrastructure-as-Code consumable platform products and end-to-end DevOps/release automation for speed, quality, and cost efficiency.',
       },
       {
-        title: 'End-to-End SDLC Automation & Mentorship',
+        title: 'Enterprise Architecture & Expert Engineer',
         summary:
-          'Delivered E2E DevOps and release automation at enterprise scale; recognized as a Fiserv Expert Engineer (~100 of 18,000 technologists) and co-organizer of Fiserv’s Technology Evangelists (FiTE).',
+          'Earned Fiserv’s Expert Engineer distinction (~100 of 18,000 technologists) for technical mastery, business impact, and engineering mentorship as co-organizer of Fiserv’s Technology Evangelists (FiTE).',
       },
     ],
-    stack: ['Rust', 'Terraform', 'Coder', 'AWS', 'AI SDLC', 'DevOps', 'Platform Engineering'],
+    stack: ['Coder', 'Internal Developer Platform', 'Terraform', 'Rust', 'AWS', 'AI SDLC', 'DevOps'],
   },
 ];
 
+export const CODER_OPEN_SOURCE = {
+  heading: 'Coder Upstream Open Source',
+  badge: '36 Merged PRs · 3 Open · 4 Repos',
+  summary:
+    'Beyond scaling Coder to 3,500+ internal developers at Fiserv, I contribute directly upstream across Coder’s core server/CLI, official module registry, and envbuilder—focusing on enterprise air-gapped workflows, security, and agent diagnostics.',
+  allPrsUrl: 'https://github.com/coder/coder/pulls?q=is%3Apr+author%3Amichaelbrewer',
+  modulesPrsUrl: 'https://github.com/coder/modules/pulls?q=is%3Apr+author%3Amichaelbrewer',
+  areas: [
+    {
+      repo: 'coder/modules & coder/registry',
+      counts: '20 merged · 1 open',
+      href: 'https://github.com/coder/modules/pulls?q=is%3Apr+author%3Amichaelbrewer',
+      summary:
+        'Offline & cached code-server/VS Code Web extension installs (.vscode/extensions.json, extensions_dir), JetBrains Rider support, GitHub/GitLab tree clone URLs, parameter/app ordering, and jq-free python3 fallback (#1389).',
+    },
+    {
+      repo: 'coder/coder',
+      counts: '15 merged · 2 open',
+      href: 'https://github.com/coder/coder/pulls?q=is%3Apr+author%3Amichaelbrewer',
+      summary:
+        'Login token masking (#12948), optional external auth handling in CLI (#13368), install.sh --version fix (#12873), systemd workspace proxy docs (#12810), plus open PRs for pre-connection agent bootstrap diagnostics (#33341) and live autostop TTL updates (#33339).',
+    },
+    {
+      repo: 'coder/envbuilder',
+      counts: '1 merged',
+      href: 'https://github.com/coder/envbuilder/pull/106',
+      summary:
+        'Added Git HTTP proxy configuration options (#106) so enterprise devcontainer image builds work cleanly inside proxy-restricted corporate networks.',
+    },
+  ] satisfies CoderContributionArea[],
+} as const;
+
 export const CLOUD_COMMUNITY = [
+  {
+    title: 'Gyft',
+    role: 'Founding Engineering',
+    href: 'https://www.linkedin.com/in/brewermike/',
+    detail:
+      'Founding-stage builder, sole iOS developer, and Head of Engineering (2012–2021) scaling the mobile gift card platform through acquisition.',
+  },
+  {
+    title: 'Solutions Consulting',
+    role: 'Solutions Architect',
+    href: 'https://www.linkedin.com/in/brewermike/',
+    detail:
+      'Client-facing architecture across 9 Knots, CPA Global, Atlantis Forge & ChessCube—translating complex business problems into pragmatic systems.',
+  },
   {
     title: 'AWS Lambda Events',
     role: 'Maintainer',
@@ -207,16 +265,10 @@ export const CLOUD_COMMUNITY = [
     detail: 'Request/response schemas and quickstart generator for AWS Lambda event sources.',
   },
   {
-    title: 'AWS Lambda Powertools & CDK',
-    role: 'Open-Source Contributor',
+    title: 'AWS Powertools & CDK',
+    role: 'OSS & Community',
     href: 'https://github.com/awslabs/aws-lambda-powertools-python',
-    detail: 'Contributed utilities, templates, and documentation across Python serverless tooling.',
-  },
-  {
-    title: 'AWS Community Builder',
-    role: 'Serverless Community',
-    href: 'https://aws.amazon.com/developer/community/community-builders/',
-    detail: 'Technical writing, starter templates, and architecture patterns for cloud teams.',
+    detail: 'Contributor to AWS Lambda Powertools Python & AWS CDK; AWS Community Builder.',
   },
 ] as const;
 
@@ -408,7 +460,7 @@ export const CAREER_PROJECTS: CareerProject[] = [
   {
     name: 'Gyft',
     period: '2012 – 2021',
-    context: 'Head of Engineering & Sole iOS Developer',
+    context: 'Founding Engineering · Sole iOS Developer & Head of Engineering',
     description:
       'Mobile gift card platform for storing and sharing digital gift cards. Built the custom iPhone/iPod UI as sole iOS developer and scaled the web-services architecture, releases, and engineering team through acquisition.',
     stack: ['iOS', 'Java', 'Kotlin', 'Web Services'],
@@ -416,10 +468,10 @@ export const CAREER_PROJECTS: CareerProject[] = [
   {
     name: 'Casemaster (zDX)',
     period: '2004 – 2017',
-    context: '9 Knots · Solutions Architect',
+    context: '9 Knots Consulting · Solutions Architect',
     description:
       'Rapid application development framework powered by self-describing business objects—extended across enterprise client deployments and ported from VB6 to Java.',
-    stack: ['Java', 'RAD Framework', 'Architecture'],
+    stack: ['Java', 'RAD Framework', 'Consulting'],
   },
   {
     name: 'PIMS',
