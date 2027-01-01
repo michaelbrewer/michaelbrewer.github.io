@@ -1,0 +1,176 @@
+---
+import { Code } from 'astro:components';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Icons from '../../../../components/Icons.astro';
+import sections from '../../../../data/powertools-2021-gists.json';
+
+type ShikiLang = 'python' | 'bash';
+---
+
+<BaseLayout
+  title="Building AWS Lambdas in Python — Michael Brewer"
+  description="Getting started with AWS Lambda Powertools for Python: structured logging, X-Ray tracing, CloudWatch metrics, data classes, idempotency, validation, and SSM parameters."
+  canonicalPath="/2021/03/07/getting-started.html"
+>
+  <article class="mx-auto max-w-4xl px-5 pt-12 pb-16 sm:px-8 sm:pt-16">
+    <a
+      href="/#writing"
+      class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
+    >
+      <Icons name="arrow-left" class="h-3.5 w-3.5" />
+      <span>Back to michaelbrewer.github.io</span>
+    </a>
+
+    <header class="mt-6 border-b border-[var(--border)] pb-8">
+      <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[var(--ink-muted)]">
+        <time datetime="2021-03-07">March 7, 2021</time>
+        <span aria-hidden="true">·</span>
+        <span class="text-[var(--accent)]">AWS Serverless</span>
+        <span aria-hidden="true">·</span>
+        <span>Python</span>
+      </div>
+
+      <h1 class="mt-3 text-3xl font-bold tracking-[-0.03em] text-[var(--ink)] sm:text-4xl">
+        Building AWS Lambdas in Python
+      </h1>
+
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)]">
+        A progressive walkthrough showing how to use{' '}
+        <a
+          href="https://docs.powertools.aws.dev/lambda/python/latest/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[var(--accent)] underline decoration-[var(--accent-soft)] underline-offset-4 hover:decoration-[var(--accent)]"
+        >
+          AWS Lambda Powertools for Python
+        </a>{' '}
+        to enrich an existing or new AWS Lambda function step by step.
+      </p>
+
+      <div class="mt-5 rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
+        <span class="font-mono font-semibold text-[var(--ink)]">Archive note:</span> Originally published in March 2021 and preserved at its original URL. See the latest{' '}
+        <a
+          href="https://docs.powertools.aws.dev/lambda/python/latest/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[var(--accent)] underline underline-offset-2"
+        >
+          Powertools for AWS Lambda (Python) docs
+        </a>{' '}
+        and{' '}
+        <a
+          href="https://michaelbrewer.github.io/aws-lambda-events/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[var(--accent)] underline underline-offset-2"
+        >
+          AWS Lambda Event Documentation
+        </a>{' '}
+        for current APIs.
+      </div>
+    </header>
+
+    <!-- Jump links -->
+    <nav aria-label="On this page" class="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+      <p class="font-mono text-[11px] font-medium uppercase tracking-widest text-[var(--ink-muted)]">
+        Sections
+      </p>
+      <ol class="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        {sections.map((section, idx) => (
+          <li>
+            <a
+              href={`#${section.id}`}
+              class="inline-flex items-baseline gap-2 text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]"
+            >
+              <span class="font-mono text-[11px] text-[var(--ink-muted)]">
+                {String(idx + 1).padStart(2, '0')}
+              </span>
+              <span>{section.heading}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <div class="prose-article mt-10">
+      {sections.map((section) => (
+        <section id={section.id} class="scroll-mt-20">
+          <h2>{section.heading}</h2>
+          <p>{section.intro}</p>
+
+          <div class="space-y-4">
+            {section.files.map((file) => (
+              <div class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+                <div class="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-2.5">
+                  <span class="font-mono text-xs font-medium text-[var(--ink)]">
+                    {file.filename}
+                  </span>
+
+                  <div class="flex items-center gap-3">
+                    <button
+                      type="button"
+                      data-copy-code
+                      class="cursor-pointer rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                    >
+                      Copy
+                    </button>
+                    <a
+                      href={section.gistUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--ink-muted)] no-underline hover:text-[var(--ink)]"
+                    >
+                      <span>Gist</span>
+                      <Icons name="arrow-up-right" class="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+
+                <div data-code-block>
+                  <Code
+                    code={file.code}
+                    lang={(file.lang === 'bash' ? 'bash' : 'python') as ShikiLang}
+                    themes={{ light: 'github-light-default', dark: 'github-dark-default' }}
+                    defaultColor={false}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <div class="mt-14 border-t border-[var(--border)] pt-8">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+      >
+        <Icons name="arrow-left" class="h-4 w-4" />
+        <span>Back to Home</span>
+      </a>
+    </div>
+  </article>
+
+  <script is:inline>
+    (() => {
+      document.querySelectorAll('[data-copy-code]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const wrapper = btn.closest('.overflow-hidden');
+          const code = wrapper?.querySelector('[data-code-block] code')?.textContent;
+          if (!code || !navigator.clipboard) return;
+          try {
+            await navigator.clipboard.writeText(code);
+            const original = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(() => {
+              btn.textContent = original || 'Copy';
+            }, 1500);
+          } catch {
+            // Clipboard permission denied; leave label unchanged.
+          }
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

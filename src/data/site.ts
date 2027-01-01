@@ -1,0 +1,470 @@
+import type { ImageMetadata } from 'astro';
+
+import hawkImg from '../assets/projects/hawk.png';
+import elsewhenGlobeImg from '../assets/projects/elsewhen-mac.png';
+import elsewhenListImg from '../assets/projects/elsewhen-mac-list.png';
+import trippyImg from '../assets/projects/trippy-visualizer.jpg';
+import mdPreviewerImg from '../assets/projects/md-previewer.png';
+import mdPreviewerWindowsImg from '../assets/projects/md-previewer-windows.png';
+import multiClipImg from '../assets/projects/multi-clip.png';
+import trackTapImg from '../assets/projects/tracktap.png';
+
+export type ProjectCategory = 'ai' | 'macos' | 'windows' | 'cloud';
+
+export interface SocialLink {
+  label: string;
+  handle: string;
+  href: string;
+  icon: 'github' | 'linkedin' | 'x';
+}
+
+export interface WorkPillar {
+  title: string;
+  summary: string;
+}
+
+export interface WorkExperience {
+  company: string;
+  url: string;
+  urlLabel: string;
+  period: string;
+  domain: string;
+  badge?: string;
+  role: string;
+  summary: string;
+  pillars: WorkPillar[];
+  stack: string[];
+}
+
+export interface Recommendation {
+  quote: string;
+  author: string;
+  title: string;
+  relationship: string;
+  date: string;
+  featured?: boolean;
+}
+
+export interface VisualProject {
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  category: ProjectCategory;
+  categories: ProjectCategory[];
+  platform: string;
+  stack: string[];
+  version?: string;
+  repoUrl: string;
+  liveUrl?: string;
+  liveLabel?: string;
+  image: ImageMetadata;
+  secondaryImage?: ImageMetadata;
+  imageAlt: string;
+  imageLayout: 'banner' | 'dual-popover' | 'window';
+}
+
+export interface CompactProject {
+  name: string;
+  description: string;
+  categories: ProjectCategory[];
+  stack: string[];
+  repoUrl: string;
+  liveUrl?: string;
+  liveLabel?: string;
+}
+
+export interface CareerProject {
+  name: string;
+  period: string;
+  context: string;
+  description: string;
+  stack: string[];
+}
+
+export interface WritingItem {
+  title: string;
+  description: string;
+  href: string;
+  dateLabel: string;
+  tag: string;
+  external?: boolean;
+}
+
+export const SITE = {
+  name: 'Michael Brewer',
+  role: 'Applied AI & Platform Architect',
+  location: 'San Diego, CA',
+  url: 'https://michaelbrewer.github.io',
+  headline: 'Building deterministic AI guardrails, eval systems, and native desktop craft.',
+  bio: 'Pragmatic software architect and applied AI engineer in San Diego—former VP / Architecture Fellow at Fiserv and Applied AI Engineer at Clara—focused on LLM evals, platform engineering, and zero-dependency tools in Rust and Swift.',
+} as const;
+
+export const SOCIALS: SocialLink[] = [
+  {
+    label: 'GitHub',
+    handle: '@michaelbrewer',
+    href: 'https://github.com/michaelbrewer',
+    icon: 'github',
+  },
+  {
+    label: 'LinkedIn',
+    handle: 'in/brewermike',
+    href: 'https://www.linkedin.com/in/brewermike/',
+    icon: 'linkedin',
+  },
+  {
+    label: 'X',
+    handle: '@mikepb78',
+    href: 'https://x.com/mikepb78',
+    icon: 'x',
+  },
+];
+
+export const FOCUS_AREAS = [
+  {
+    label: '01 · AI Reliability',
+    title: 'Guardrails & Evals',
+    detail: 'Deterministic static checks for AI coding agents and CI-gated LLM evaluation pipelines.',
+  },
+  {
+    label: '02 · Platform Engineering',
+    title: 'Cloud Dev & AI SDLC',
+    detail: 'Infrastructure-as-Code platform products, Coder cloud workspaces, and SDLC automation.',
+  },
+  {
+    label: '03 · Native Craft',
+    title: 'macOS & Windows Utilities',
+    detail: 'Offline, zero-dependency desktop apps in Swift, Rust, Core Audio, and WebView2.',
+  },
+] as const;
+
+export const WORK_EXPERIENCE: WorkExperience[] = [
+  {
+    company: 'Clara',
+    url: 'https://askclara.com',
+    urlLabel: 'askclara.com',
+    period: 'Jul 2026 – Oct 2026',
+    domain: 'AI-Native Healthcare',
+    role: 'Applied AI Engineer',
+    summary:
+      'Engineered production LLM evaluation systems, automated prompt release pipelines, and observability powering Clara’s patient-facing clinical assistant.',
+    pillars: [
+      {
+        title: 'Patient-Facing AI Evaluation System',
+        summary:
+          'Built an automated LLM eval suite grading clinical triage, safety, and response quality—wired into CI to block regressions before patient exposure.',
+      },
+      {
+        title: 'Braintrust Migration & Prompt CI Gates',
+        summary:
+          'Transitioned production AI prompts from Langfuse to Braintrust with automated registry sync and CI approval gates, enabling daily auto-deploys from main.',
+      },
+      {
+        title: 'Engineering Hiring & Bar Raising',
+        summary:
+          'Led end-to-end engineering hiring across key roles, designing practical screening kits and structured evaluation scorecards.',
+      },
+    ],
+    stack: ['LLM Evals', 'Braintrust', 'Prompt Ops', 'Python', 'Django', 'CI/CD', 'HIPAA'],
+  },
+  {
+    company: 'Fiserv',
+    url: 'https://www.fiserv.com',
+    urlLabel: 'fiserv.com',
+    period: 'Oct 2021 – Sep 2026 · 5 yrs',
+    domain: 'Enterprise FinTech',
+    badge: 'Expert Engineer · Top ~100 of 18,000',
+    role: 'VP / Architecture Fellow',
+    summary:
+      'Hands-on platform architect driving Infrastructure-as-Code platform products, cloud development environments, and AI-enabled SDLC automation across Fiserv’s global engineering organization.',
+    pillars: [
+      {
+        title: 'IaC Consumable Platform Products',
+        summary:
+          'Spearheaded the transformation of Platform Engineering toward self-service, Infrastructure-as-Code platform products that improved developer speed, quality, and cost efficiency.',
+      },
+      {
+        title: 'Cloud Dev Environments & AI Harnesses',
+        summary:
+          'Scaled Coder cloud development environments to shrink local iteration from minutes/hours to seconds, and built reusable AI harnesses forming core foundations of Fiserv’s AI SDLC.',
+      },
+      {
+        title: 'End-to-End SDLC Automation & Mentorship',
+        summary:
+          'Delivered E2E DevOps and release automation at enterprise scale; recognized as a Fiserv Expert Engineer (~100 of 18,000 technologists) and co-organizer of Fiserv’s Technology Evangelists (FiTE).',
+      },
+    ],
+    stack: ['Rust', 'Terraform', 'Coder', 'AWS', 'AI SDLC', 'DevOps', 'Platform Engineering'],
+  },
+];
+
+export const CLOUD_COMMUNITY = [
+  {
+    title: 'AWS Lambda Events',
+    role: 'Maintainer',
+    href: 'https://michaelbrewer.github.io/aws-lambda-events/',
+    detail: 'Request/response schemas and quickstart generator for AWS Lambda event sources.',
+  },
+  {
+    title: 'AWS Lambda Powertools & CDK',
+    role: 'Open-Source Contributor',
+    href: 'https://github.com/awslabs/aws-lambda-powertools-python',
+    detail: 'Contributed utilities, templates, and documentation across Python serverless tooling.',
+  },
+  {
+    title: 'AWS Community Builder',
+    role: 'Serverless Community',
+    href: 'https://aws.amazon.com/developer/community/community-builders/',
+    detail: 'Technical writing, starter templates, and architecture patterns for cloud teams.',
+  },
+] as const;
+
+export const RECOMMENDATIONS: Recommendation[] = [
+  {
+    featured: true,
+    quote:
+      'Michael is a hands-on Software and Cloud Engineer, and he designs systems to meet needed outcomes, and does so rapidly. He is exactly who companies want in their stable to accelerate all of their developers by 10x, instead of just hiring lone 10x engineers. With our coder.com Cloud Dev Environment, he enabled developers to move off workstations to a scale-out solution where local iteration went from minutes/hours to seconds, and created AI harnesses now forming base elements of our AI SDLC.',
+    author: 'Jay Moran',
+    title: 'SVP & Distinguished Engineer, Platform Engineering · Fiserv',
+    relationship: 'Managed Michael directly',
+    date: 'Oct 2026',
+  },
+  {
+    quote:
+      'Michael is a talented software architect with the ability to understand and solve complex problems. He understands both business and technical challenges quickly and works well in a team.',
+    author: 'Jacques Ophoff',
+    title: 'Professor of Cybersecurity & Resilience · Abertay University',
+    relationship: 'Worked on the same team',
+    date: 'Oct 2016',
+  },
+  {
+    quote:
+      'A gifted software architect, developer, and all-round IT consultant. He covers the spectrum from direct interaction with end-users to dealing with the most abstract software engineering challenges.',
+    author: 'Bertus Dispa',
+    title: 'Founder & Senior Architect · 9 Knots',
+    relationship: 'Worked on the same team',
+    date: 'Mar 2011',
+  },
+  {
+    quote:
+      'What stood out most while working with Michael is his way of taking the biggest task and breaking it into small tasks to make the overall solution simple—strong leadership and technical skills.',
+    author: 'Gideon Snyman',
+    title: 'Mobile Team Leader · Santam',
+    relationship: 'Senior colleague',
+    date: 'Feb 2011',
+  },
+];
+
+export const FLAGSHIP_PROJECT = {
+  slug: 'hawk',
+  name: 'Hawk',
+  tagline: 'Sub-second Rust guardrails that keep AI coding agents honest.',
+  description:
+    'Deterministic local static analysis with zero runtime dependencies. Catches deleted or skipped tests, assertion-free checks, hardcoded secrets, CI supply-chain risks, and policy tampering—then emits actionable fix prompts ready to feed right back to an AI agent.',
+  version: 'v0.2.0',
+  categories: ['ai'] as ProjectCategory[],
+  highlights: [
+    '24 built-in guardrails (HAWK001–HAWK025) across 16 languages, CI/CD, Docker & Kubernetes',
+    'Native MCP server, LSP diagnostics, SARIF reports, and offline HTML dashboards',
+    'Diff-aware tamper detection and builder backend checks (RLS, public env secret leaks)',
+  ],
+  stack: ['Rust', 'MCP', 'LSP', 'SARIF', 'Static Analysis'],
+  liveUrl: 'https://michaelbrewer.github.io/hawk/',
+  repoUrl: 'https://github.com/michaelbrewer/hawk',
+  image: hawkImg,
+  imageAlt: 'Hawk — Sub-second Rust guardrails for AI coding agents preview banner',
+};
+
+export const VISUAL_PROJECTS: VisualProject[] = [
+  {
+    slug: 'elsewhen-mac',
+    name: 'Elsewhen for macOS',
+    tagline: 'Menu bar world clock & spinnable 3D orthographic globe.',
+    description:
+      'Native SwiftUI & AppKit world clock inspired by Omarchy Elsewhen, featuring ±48h hourly weather scrubbing, offline city matching, and a crisp zoomable 3D globe with zero third-party dependencies.',
+    category: 'macos',
+    categories: ['macos'],
+    platform: 'macOS 14+',
+    stack: ['Swift', 'SwiftUI', 'AppKit'],
+    version: 'v1.2.0',
+    repoUrl: 'https://github.com/michaelbrewer/elsewhen-mac',
+    image: elsewhenGlobeImg,
+    secondaryImage: elsewhenListImg,
+    imageAlt: 'Elsewhen for macOS menu bar world clock and 3D orthographic globe',
+    imageLayout: 'dual-popover',
+  },
+  {
+    slug: 'trippy-visualizer',
+    name: 'Trippy Visualizer',
+    tagline: 'Native macOS MilkDrop & GLSL music visualizer.',
+    description:
+      'Zero-driver Core Audio system tap with Accelerate vDSP drum/transient onset detection, libprojectM v4 integration, custom OpenGL 4.1 shaders, and Layer 2 GPU blending.',
+    category: 'macos',
+    categories: ['macos'],
+    platform: 'macOS',
+    stack: ['Swift', 'GLSL', 'Core Audio', 'vDSP'],
+    version: 'v1.4.0',
+    repoUrl: 'https://github.com/michaelbrewer/trippy-visualizer',
+    image: trippyImg,
+    imageAlt: 'Trippy Visualizer rendering layered GLSL shaders on macOS',
+    imageLayout: 'banner',
+  },
+  {
+    slug: 'md-previewer',
+    name: 'MD Previewer (macOS)',
+    tagline: 'Offline Finder Quick Look for formatted Markdown & Mermaid.',
+    description:
+      'Turns Spacebar Quick Look in Finder into a GitHub-style document renderer with Mermaid diagrams, 35+ language syntax highlighting, collapsible TOC, and automatic Dark Mode—100% sandboxed and offline.',
+    category: 'macos',
+    categories: ['macos'],
+    platform: 'macOS 14+',
+    stack: ['Swift', 'Quick Look', 'Mermaid'],
+    version: 'v1.0.1',
+    repoUrl: 'https://github.com/michaelbrewer/md-previewer',
+    image: mdPreviewerImg,
+    imageAlt: 'MD Previewer macOS Quick Look rendering Markdown, Mermaid diagram, and code in Dark Mode',
+    imageLayout: 'window',
+  },
+  {
+    slug: 'md-previewer-windows',
+    name: 'MD Previewer for Windows',
+    tagline: 'Offline Windows 11 File Explorer Preview Pane extension.',
+    description:
+      'Native Rust COM Preview Handler powered by Edge WebView2 (x64 & ARM64). Renders Markdown, Mermaid diagrams, local images, and syntax-highlighted code right inside File Explorer without admin privileges.',
+    category: 'windows',
+    categories: ['windows'],
+    platform: 'Windows 11',
+    stack: ['Rust', 'WebView2', 'COM', 'ARM64/x64'],
+    repoUrl: 'https://github.com/michaelbrewer/md-previewer-windows',
+    image: mdPreviewerWindowsImg,
+    imageAlt: 'MD Previewer for Windows rendering Markdown and Mermaid diagrams in File Explorer Preview Pane',
+    imageLayout: 'window',
+  },
+  {
+    slug: 'multi-clip',
+    name: 'MultiClip',
+    tagline: 'Native macOS clipboard manager & CLI with PII masking.',
+    description:
+      'Pure Swift clipboard history and mclip CLI backed by SQLite. Pastes plain text by default, saves copied screenshots to a browsable folder, and auto-masks credit cards, API keys, and tokens—zero Accessibility permissions.',
+    category: 'macos',
+    categories: ['macos', 'ai'],
+    platform: 'macOS 14+',
+    stack: ['Swift', 'SQLite', 'CLI', 'Privacy'],
+    version: 'v1.0.0',
+    repoUrl: 'https://github.com/michaelbrewer/multi-clip',
+    image: multiClipImg,
+    imageAlt: 'MultiClip macOS menu bar popover and mclip CLI interface',
+    imageLayout: 'banner',
+  },
+  {
+    slug: 'tracktap',
+    name: 'TrackTap',
+    tagline: 'Trackpad corner launchers & smooth edge sliders for Mac.',
+    description:
+      'Tiny offline Swift menu-bar utility turning the four corners of a Mac trackpad into double-tap app/media triggers and the left/right edges into haptic brightness and volume sliders with palm rejection.',
+    category: 'macos',
+    categories: ['macos'],
+    platform: 'macOS',
+    stack: ['Swift', 'AppKit', 'CoreAudio'],
+    version: 'v0.1.1',
+    repoUrl: 'https://github.com/michaelbrewer/tracktap',
+    image: trackTapImg,
+    imageAlt: 'TrackTap diagram showing corner double-tap zones and edge brightness/volume swipes',
+    imageLayout: 'banner',
+  },
+];
+
+export const COMPACT_PROJECTS: CompactProject[] = [
+  {
+    name: 'AWS Lambda Events',
+    description:
+      'Comprehensive request/response reference docs for AWS Lambda event sources plus a web-based SAM & Powertools project generator.',
+    categories: ['cloud'],
+    stack: ['AWS Lambda', 'MkDocs', 'JSON Schema'],
+    repoUrl: 'https://github.com/michaelbrewer/aws-lambda-events',
+    liveUrl: 'https://michaelbrewer.github.io/aws-lambda-events/',
+    liveLabel: 'Live Docs',
+  },
+  {
+    name: 'GCP Documentation MCP Server',
+    description:
+      'Model Context Protocol server exposing Google Cloud documentation directly to AI coding assistants and local agent workflows.',
+    categories: ['ai', 'cloud'],
+    stack: ['Python', 'MCP', 'GCP'],
+    repoUrl: 'https://github.com/michaelbrewer/gcp-documentation-mcp-server',
+  },
+  {
+    name: 'Cookiecutter AWS Lambda Powertools',
+    description:
+      'Project scaffolding templates for spinning up production-ready Python AWS Lambda services with Powertools observability baked in.',
+    categories: ['cloud'],
+    stack: ['Python', 'Cookiecutter', 'AWS'],
+    repoUrl: 'https://github.com/michaelbrewer/cookiecutter-aws-lambda-powertools',
+  },
+];
+
+export const CAREER_PROJECTS: CareerProject[] = [
+  {
+    name: 'Gyft',
+    period: '2012 – 2021',
+    context: 'Head of Engineering & Sole iOS Developer',
+    description:
+      'Mobile gift card platform for storing and sharing digital gift cards. Built the custom iPhone/iPod UI as sole iOS developer and scaled the web-services architecture, releases, and engineering team through acquisition.',
+    stack: ['iOS', 'Java', 'Kotlin', 'Web Services'],
+  },
+  {
+    name: 'Casemaster (zDX)',
+    period: '2004 – 2017',
+    context: '9 Knots · Solutions Architect',
+    description:
+      'Rapid application development framework powered by self-describing business objects—extended across enterprise client deployments and ported from VB6 to Java.',
+    stack: ['Java', 'RAD Framework', 'Architecture'],
+  },
+  {
+    name: 'PIMS',
+    period: '2006 – 2009',
+    context: 'Atlantis Forge · System Architect',
+    description:
+      'Performance Improvement Management System built on Lean and Toyota manufacturing principles—capturing production and quality data for OEE reporting, balanced scorecards, strategy mapping, and plan-to-action tracking.',
+    stack: ['OEE', 'Lean Manufacturing', 'Scorecards'],
+  },
+  {
+    name: 'CPA Direct',
+    period: '2002 – 2003',
+    context: 'CPA Global · Senior Java Developer',
+    description:
+      'Client self-service patent portal backed by a legacy 2,000-table AS400 DB2 database—engineered a code-generation tool to produce schema documentation and Hibernate mappings directly from Cool:2E models.',
+    stack: ['Java', 'Hibernate', 'AS400 / DB2', 'Codegen'],
+  },
+];
+
+export const WRITING_ITEMS: WritingItem[] = [
+  {
+    title: 'Hawk — Documentation & Interactive Demo',
+    description:
+      'Rule reference (HAWK001–HAWK025), agent fix prompt workflows, MCP/LSP setup, and interactive browser demo.',
+    href: 'https://michaelbrewer.github.io/hawk/',
+    dateLabel: 'Live Docs',
+    tag: 'AI Guardrails',
+    external: true,
+  },
+  {
+    title: 'AWS Lambda Event Documentation',
+    description:
+      'Event payloads, response contracts, and quickstart generator across API Gateway, AppSync, EventBridge, Function URLs, and more.',
+    href: 'https://michaelbrewer.github.io/aws-lambda-events/',
+    dateLabel: 'Reference',
+    tag: 'AWS Serverless',
+    external: true,
+  },
+  {
+    title: 'Building AWS Lambdas in Python with AWS Lambda Powertools',
+    description:
+      'Step-by-step walkthrough adding structured logging, X-Ray tracing, CloudWatch metrics, event dataclasses, idempotency, validation, and SSM parameters.',
+    href: '/2021/03/07/getting-started.html',
+    dateLabel: 'Mar 2021',
+    tag: 'Tutorial',
+    external: false,
+  },
+];

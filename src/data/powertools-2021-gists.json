@@ -1,0 +1,178 @@
+[
+  {
+    "id": "basic-payment-lambda",
+    "heading": "Basic Payment Lambda",
+    "intro": "Below is what a Lambda function normally looks like when handling an API Gateway Proxy Event.",
+    "gistUrl": "https://gist.github.com/michaelbrewer/18e17fc5a73a7fba05099acd6b8523d5",
+    "files": [
+      {
+        "filename": "app.py",
+        "lang": "python",
+        "code": "import json\nimport time\n\n\ndef create_payment(payment):\n    order_key = payment[\"order_key\"]\n    print(f\"Order key:\", order_key)\n\n    # Simulate failure\n    if \"FAILURE\" in order_key:\n        raise RuntimeError(\"Failed to make payment\")\n\n    # Simulate a slow transaction\n    time.sleep(2)\n\n    return {\"order_id\": \"1111111\", \"status\": \"SUCCESS\"}\n\n\ndef lambda_handler(event, context):\n    print(\"event\", event)\n    payment = create_payment(json.loads(event[\"body\"]))\n    return {\n        \"statusCode\": 200,\n        \"headers\": {\"Content-Type\": \"application/json\"},\n        \"body\": json.dumps(payment),\n    }\n"
+      }
+    ]
+  },
+  {
+    "id": "setting-up",
+    "heading": "Setting Up AWS Lambda Powertools",
+    "intro": "Install AWS Lambda Powertools for Python along with validation and typing extras.",
+    "gistUrl": "https://gist.github.com/michaelbrewer/490adbd084424f507f82debf27b9ebf6",
+    "files": [
+      {
+        "filename": "setup.sh",
+        "lang": "bash",
+        "code": "# Ensure we have the latest pip and pipenv\npip3 install --upgrade pip pipenv\n# Setup new Python 3.8 project\npipenv --python 3.8\n# Install aws-lambda-powertools\npipenv install boto3 aws-lambda-powertools\n# Install dev dependencies\npipenv install black pytest isort mypy --dev --pre\n"
+      }
+    ]
+  },
+  {
+    "id": "logging",
+    "heading": "Logging",
+    "intro": "Adding structured JSON logging with correlation metadata.",
+    "gistUrl": "https://gist.github.com/michaelbrewer/895cd088ed670dc3a7b7fec6f6c18f49",
+    "files": [
+      {
+        "filename": "app-logging.py",
+        "lang": "python",
+        "code": "import json\nimport time\n\nfrom aws_lambda_powertools import Logger\nfrom aws_lambda_powertools.logging import correlation_paths\n\nlogger = Logger()\n\n\ndef create_payment(payment):\n    order_key = payment[\"order_key\"]\n    logger.info(f\"Order key: %s\", order_key)\n\n    # Simulate failure\n    if \"FAILURE\" in order_key:\n        raise RuntimeError(\"Failed to make payment\")\n\n    # Simulate a slow transaction\n    time.sleep(2)\n\n    return {\"order_id\": \"1111111\", \"status\": \"SUCCESS\"}\n\n\n@logger.inject_lambda_context(log_event=True, correlation_id_path=correlation_paths.API_GATEWAY_REST)\ndef lambda_handler(event, context):\n    payment = create_payment(json.loads(event[\"body\"]))\n    return {\n        \"statusCode\": 200,\n        \"headers\": {\"Content-Type\": \"application/json\"},\n        \"body\": json.dumps(payment),\n    }\n"
+      }
+    ]
+  },
+  {
+    "id": "tracing",
+    "heading": "Tracing",
+    "intro": "Adding AWS X-Ray distributed tracing.",
+    "gistUrl": "https://gist.github.com/michaelbrewer/6a8529610de3ca543938ec09d3c47373",
+    "files": [
+      {
+        "filename": "app-tracer.py",
+        "lang": "python",
+        "code": "import json\nimport time\n\nfrom aws_lambda_powertools import Logger, Tracer\nfrom aws_lambda_powertools.logging import correlation_paths\n\nlogger = Logger()\ntracer = Tracer()\n\n\n@tracer.capture_method\ndef create_payment(payment):\n    order_key = payment[\"order_key\"]\n    logger.info(f\"Order key: %s\", order_key)\n\n    # Simulate failure\n    if \"FAILURE\" in order_key:\n        tracer.put_annotation(\"PAYMENT_STATUS\", \"ERROR\")\n        raise RuntimeError(\"Failed to make payment\")\n\n    # Simulate a slow transaction\n    time.sleep(2)\n    tracer.put_annotation(key=\"ORDER_KEY\", value=order_key)\n    tracer.put_annotation(key=\"PAYMENT_STATUS\", value=\"SUCCESS\")\n\n    return {\"order_id\": \"1111111\", \"status\": \"SUCCESS\"}\n\n\n@tracer.capture_lambda_handler\n@logger.inject_lambda_context(log_event=True, correlation_id_path=correlation_paths.API_GATEWAY_REST)\ndef lambda_handler(event, context):\n    payment = create_payment(json.loads(event[\"body\"]))\n    return {\n        \"statusCode\": 200,\n        \"headers\": {\"Content-Type\": \"application/json\"},\n        \"body\": json.dumps(payment),\n    }\n"
+      }
+    ]
+  },
+  {
+    "id": "metrics",
+    "heading": "Metrics",
+    "intro": "Emitting CloudWatch Embedded Metric Format (EMF) custom metrics.",
+    "gistUrl": "https://gist.github.com/michaelbrewer/2a2596ee0d266505615d1a69dbb4bca4",
+    "files": [
+      {
+        "filename": "app-metrics.py",
+        "lang": "python",
+        "code": "import json\nimport time\n\nfrom aws_lambda_powertools import Logger, Metrics, Tracer\nfrom aws_lambda_powertools.logging import correlation_paths\nfrom aws_lambda_powertools.metrics import MetricUnit\n\nlogger = Logger()\ntracer = Tracer()\nmetrics = Metrics()\n\n\n@tracer.capture_method\ndef create_payment(payment):\n    order_key = payment[\"order_key\"]\n    logger.info(f\"Order key: %s\", order_key)\n\n    # Simulate failure\n    if \"FAILURE\" in order_key:\n        tracer.put_annotation(\"PAYMENT_STATUS\", \"ERROR\")\n        metrics.add_metric(name=\"PaymentFailure\", unit=MetricUnit.Count, value=1)\n        raise RuntimeError(\"Failed to make payment\")\n\n    # Simulate a slow transaction\n    time.sleep(2)\n    tracer.put_annotation(key=\"ORDER_KEY\", value=order_key)\n    tracer.put_annotation(key=\"PAYMENT_STATUS\", value=\"SUCCESS\")\n    metrics.add_metric(name=\"PaymentSuccessful\", unit=MetricUnit.Count, value=1)\n\n    return {\"order_id\": \"1111111\", \"status\": \"SUCCESS\"}\n\n\n@metrics.log_metrics(capture_cold_start_metric=True)\n@tracer.capture_lambda_handler\n@logger.inject_lambda_context(log_event=True, correlation_id_path=correlation_paths.API_GATEWAY_REST)\ndef lambda_handler(event, context):\n    payment = create_payment(json.loads(event[\"body\"]))\n    return {\n        \"statusCode\": 200,\n        \"headers\": {\"Content-Type\": \"application/json\"},\n        \"body\": json.dumps(payment),\n    }\n"
+      }
+    ]
+  },
+  {
+    "id": "data-classes",
+    "heading": "Data Classes",
+    "intro": "Using Powertools Event Source Data Classes for standard AWS event types.",
+    "gistUrl": "https://gist.github.com/michaelbrewer/f80d9d0a201ee71944bccaf5b02b16f6",
+    "files": [
+      {
+        "filename": "app-data-classes.py",
+        "lang": "python",
+        "code": "import json\nimport os\nimport time\n\nfrom aws_lambda_powertools import Logger, Metrics, Tracer\nfrom aws_lambda_powertools.logging import correlation_paths\nfrom aws_lambda_powertools.metrics import MetricUnit\nfrom aws_lambda_powertools.utilities.data_classes import APIGatewayProxyEvent\n\nlogger = Logger()\ntracer = Tracer()\nmetrics = Metrics()\n\n\n@tracer.capture_method\ndef create_payment(payment):\n    order_key = payment[\"order_key\"]\n    logger.info(f\"Order key: %s\", order_key)\n\n    # Simulate failure\n    if \"FAILURE\" in order_key:\n        tracer.put_annotation(\"PAYMENT_STATUS\", \"ERROR\")\n        metrics.add_metric(name=\"PaymentFailure\", unit=MetricUnit.Count, value=1)\n        raise RuntimeError(\"Failed to make payment\")\n\n    # Simulate a slow transaction\n    time.sleep(2)\n    tracer.put_annotation(key=\"ORDER_KEY\", value=order_key)\n    tracer.put_annotation(key=\"PAYMENT_STATUS\", value=\"SUCCESS\")\n    metrics.add_metric(name=\"PaymentSuccessful\", unit=MetricUnit.Count, value=1)\n\n    return {\"order_id\": \"1111111\", \"status\": \"SUCCESS\"}\n\n\n@metrics.log_metrics(capture_cold_start_metric=True)\n@tracer.capture_lambda_handler\n@logger.inject_lambda_context(log_event=True, correlation_id_path=correlation_paths.API_GATEWAY_REST)\ndef lambda_handler(event, context):\n    event = APIGatewayProxyEvent(event)\n    assert event.get_header_value(\"x-api-key\") == os.environ[\"SOME_STATIC_KEY\"]\n    payment = create_payment(event.json_body)\n    return {\n        \"statusCode\": 200,\n        \"headers\": {\"Content-Type\": \"application/json\"},\n        \"body\": json.dumps(payment),\n    }\n"
+      }
+    ]
+  },
+  {
+    "id": "type-hinting",
+    "heading": "Type Hinting",
+    "intro": "Adding static type hints for events, context, and responses.",
+    "gistUrl": "https://gist.github.com/michaelbrewer/b30d1c5b4c3611135a79f2e773beaa62",
+    "files": [
+      {
+        "filename": "app-type-hinting.py",
+        "lang": "python",
+        "code": "import json\nimport os\nimport time\nfrom typing import Any, Dict\n\nfrom aws_lambda_powertools import Logger, Metrics, Tracer\nfrom aws_lambda_powertools.logging import correlation_paths\nfrom aws_lambda_powertools.metrics import MetricUnit\nfrom aws_lambda_powertools.utilities.data_classes import APIGatewayProxyEvent\nfrom aws_lambda_powertools.utilities.typing import LambdaContext\n\nlogger = Logger()\ntracer = Tracer()\nmetrics = Metrics()\n\n\n@tracer.capture_method\ndef create_payment(payment: Dict[str, str]) -> Dict[str, str]:\n    order_key = payment[\"order_key\"]\n    logger.info(f\"Order key: %s\", order_key)\n\n    # Simulate failure\n    if \"FAILURE\" in order_key:\n        tracer.put_annotation(\"PAYMENT_STATUS\", \"ERROR\")\n        metrics.add_metric(name=\"PaymentFailure\", unit=MetricUnit.Count, value=1)\n        raise RuntimeError(\"Failed to make payment\")\n\n    # Simulate a slow transaction\n    time.sleep(2)\n    tracer.put_annotation(key=\"ORDER_KEY\", value=order_key)\n    tracer.put_annotation(key=\"PAYMENT_STATUS\", value=\"SUCCESS\")\n    metrics.add_metric(name=\"PaymentSuccessful\", unit=MetricUnit.Count, value=1)\n\n    return {\"order_id\": \"1111111\", \"status\": \"SUCCESS\"}\n\n\n@metrics.log_metrics(capture_cold_start_metric=True)\n@tracer.capture_lambda_handler\n@logger.inject_lambda_context(log_event=True, correlation_id_path=correlation_paths.API_GATEWAY_REST)\ndef lambda_handler(_event: Dict[str, Any], context: LambdaContext) -> Dict[str, Any]:\n    logger.debug(\"Function: %s#%s\", context.function_name, context.function_version)\n    event = APIGatewayProxyEvent(_event)\n    assert event.get_header_value(\"x-api-key\") == os.environ[\"SOME_STATIC_KEY\"]\n    payment = create_payment(event.json_body)\n    return {\n        \"statusCode\": 200,\n        \"headers\": {\"Content-Type\": \"application/json\"},\n        \"body\": json.dumps(payment),\n    }\n"
+      }
+    ]
+  },
+  {
+    "id": "idempotent",
+    "heading": "Idempotency",
+    "intro": "Making the payment Lambda retry-safe with Powertools idempotency.",
+    "gistUrl": "https://gist.github.com/michaelbrewer/8b7454d70e47df7857c0262f2b3bff20",
+    "files": [
+      {
+        "filename": "app-idempotent.py",
+        "lang": "python",
+        "code": "import json\nimport os\nimport time\nfrom typing import Any, Dict\n\nfrom aws_lambda_powertools import Logger, Metrics, Tracer\nfrom aws_lambda_powertools.logging import correlation_paths\nfrom aws_lambda_powertools.metrics import MetricUnit\nfrom aws_lambda_powertools.utilities.data_classes import APIGatewayProxyEvent\nfrom aws_lambda_powertools.utilities.idempotency import DynamoDBPersistenceLayer, IdempotencyConfig, idempotent\nfrom aws_lambda_powertools.utilities.typing import LambdaContext\n\nlogger = Logger()\ntracer = Tracer()\nmetrics = Metrics()\n\n\n@tracer.capture_method\ndef create_payment(payment: Dict[str, str]) -> Dict[str, str]:\n    order_key = payment[\"order_key\"]\n    logger.info(f\"Order key: %s\", order_key)\n\n    # Simulate failure\n    if \"FAILURE\" in order_key:\n        tracer.put_annotation(\"PAYMENT_STATUS\", \"ERROR\")\n        metrics.add_metric(name=\"PaymentFailure\", unit=MetricUnit.Count, value=1)\n        raise RuntimeError(\"Failed to make payment\")\n\n    # Simulate a slow transaction\n    time.sleep(2)\n    tracer.put_annotation(key=\"ORDER_KEY\", value=order_key)\n    tracer.put_annotation(key=\"PAYMENT_STATUS\", value=\"SUCCESS\")\n    metrics.add_metric(name=\"PaymentSuccessful\", unit=MetricUnit.Count, value=1)\n\n    return {\"order_id\": \"1111111\", \"status\": \"SUCCESS\"}\n\n\n@metrics.log_metrics(capture_cold_start_metric=True)\n@tracer.capture_lambda_handler\n@logger.inject_lambda_context(log_event=True, correlation_id_path=correlation_paths.API_GATEWAY_REST)\n@idempotent(\n    config=IdempotencyConfig(\n        event_key_jmespath=\"powertools_json(body).order_key\",\n        raise_on_no_idempotency_key=True,\n        use_local_cache=True,\n        local_cache_max_items=512,\n        expires_after_seconds=24 * 60 * 60,\n    ),\n    persistence_store=DynamoDBPersistenceLayer(table_name=os.environ[\"IDEMPOTENCY_TABLE_NAME\"]),\n)\ndef lambda_handler(_event: Dict[str, Any], context: LambdaContext) -> Dict[str, Any]:\n    logger.debug(\"Function: %s#%s\", context.function_name, context.function_version)\n    event = APIGatewayProxyEvent(_event)\n    assert event.get_header_value(\"x-api-key\") == os.environ[\"SOME_STATIC_KEY\"]\n    payment = create_payment(event.json_body)\n    return {\n        \"statusCode\": 200,\n        \"headers\": {\"Content-Type\": \"application/json\"},\n        \"body\": json.dumps(payment),\n    }\n"
+      }
+    ]
+  },
+  {
+    "id": "exception-handling",
+    "heading": "Exception Handling",
+    "intro": "Structuring custom exceptions and clean HTTP error responses.",
+    "gistUrl": "https://gist.github.com/michaelbrewer/dd253f4a8ba30f0606eb12bae94a9a6f",
+    "files": [
+      {
+        "filename": "app-exception-handling.py",
+        "lang": "python",
+        "code": "import json\nimport os\nimport time\nfrom typing import Any, Callable, Dict\n\nfrom aws_lambda_powertools import Logger, Metrics, Tracer\nfrom aws_lambda_powertools.logging import correlation_paths\nfrom aws_lambda_powertools.metrics import MetricUnit\nfrom aws_lambda_powertools.middleware_factory import lambda_handler_decorator\nfrom aws_lambda_powertools.utilities.data_classes import APIGatewayProxyEvent\nfrom aws_lambda_powertools.utilities.idempotency import DynamoDBPersistenceLayer, IdempotencyConfig, idempotent\nfrom aws_lambda_powertools.utilities.idempotency.exceptions import (\n    IdempotencyAlreadyInProgressError,\n    IdempotencyKeyError,\n    IdempotencyPersistenceLayerError,\n)\nfrom aws_lambda_powertools.utilities.typing import LambdaContext\n\nlogger = Logger()\ntracer = Tracer()\nmetrics = Metrics()\n\n\nclass PaymentServiceError(Exception):\n    \"\"\"Payment service error\"\"\"\n\n\ndef build_response(status_code: int = 200, body: Dict[str, Any] = None) -> Dict[str, Any]:\n    \"\"\"Build an api gateway response\"\"\"\n    return {\"statusCode\": status_code, \"headers\": {\"Content-Type\": \"application/json\"}, \"body\": json.dumps(body)}\n\n\n@lambda_handler_decorator(trace_execution=True)\ndef exception_handler(handler: Callable[[Dict, LambdaContext], Dict], event: Dict, context: LambdaContext) -> Dict:\n    \"\"\"Utility to convert errors to api gateway response\"\"\"\n    try:\n        return handler(event, context)\n    except Exception as ex:\n        tracer.put_annotation(\"ERROR_TYPE\", type(ex).__name__)\n        logger.exception(\"Failed to perform handler\")\n        if isinstance(ex, IdempotencyAlreadyInProgressError):\n            return build_response(400, {\"message\": \"Transaction in progress, please try again later\"})\n        if isinstance(ex, IdempotencyKeyError):\n            return build_response(400, {\"message\": \"Request is missing an idempotent key\"})\n        if isinstance(ex, IdempotencyPersistenceLayerError):\n            return build_response(503, {\"message\": \"Failure with idempotency persistent layer\"})\n        if isinstance(ex, PaymentServiceError):\n            return build_response(402, {\"message\": \"Payment failed\"})\n        return build_response(503, {\"message\": \"Something went wrong\"})\n\n\n@tracer.capture_method\ndef create_payment(payment: Dict[str, str]) -> Dict[str, str]:\n    order_key = payment[\"order_key\"]\n    logger.info(f\"Order key: %s\", order_key)\n\n    # Simulate failure\n    if \"FAILURE\" in order_key:\n        tracer.put_annotation(\"PAYMENT_STATUS\", \"ERROR\")\n        metrics.add_metric(name=\"PaymentFailure\", unit=MetricUnit.Count, value=1)\n        raise PaymentServiceError(\"Failed to make payment\")\n\n    # Simulate a slow transaction\n    time.sleep(2)\n    tracer.put_annotation(key=\"ORDER_KEY\", value=order_key)\n    tracer.put_annotation(key=\"PAYMENT_STATUS\", value=\"SUCCESS\")\n    metrics.add_metric(name=\"PaymentSuccessful\", unit=MetricUnit.Count, value=1)\n\n    return {\"order_id\": \"1111111\", \"status\": \"SUCCESS\"}\n\n\n@exception_handler\n@metrics.log_metrics(capture_cold_start_metric=True)\n@tracer.capture_lambda_handler\n@logger.inject_lambda_context(log_event=True, correlation_id_path=correlation_paths.API_GATEWAY_REST)\n@idempotent(\n    config=IdempotencyConfig(\n        event_key_jmespath=\"powertools_json(body).order_key\",\n        raise_on_no_idempotency_key=True,\n        use_local_cache=True,\n        local_cache_max_items=512,\n        expires_after_seconds=24 * 60 * 60,\n    ),\n    persistence_store=DynamoDBPersistenceLayer(table_name=os.environ[\"IDEMPOTENCY_TABLE_NAME\"]),\n)\ndef lambda_handler(_event: Dict[str, Any], context: LambdaContext) -> Dict[str, Any]:\n    logger.debug(\"Function: %s#%s\", context.function_name, context.function_version)\n    event = APIGatewayProxyEvent(_event)\n    assert event.get_header_value(\"x-api-key\") == os.environ[\"SOME_STATIC_KEY\"]\n    payment = create_payment(event.json_body)\n    return build_response(body=payment)\n"
+      }
+    ]
+  },
+  {
+    "id": "validation",
+    "heading": "Validation",
+    "intro": "Adding JSON Schema input and output validation.",
+    "gistUrl": "https://gist.github.com/michaelbrewer/3e8928ae6ad1375cbb6b99b379759f3a",
+    "files": [
+      {
+        "filename": "app-validator.py",
+        "lang": "python",
+        "code": "import json\nimport os\nimport time\nfrom typing import Any, Callable, Dict\n\nfrom aws_lambda_powertools import Logger, Metrics, Tracer\nfrom aws_lambda_powertools.logging import correlation_paths\nfrom aws_lambda_powertools.metrics import MetricUnit\nfrom aws_lambda_powertools.middleware_factory import lambda_handler_decorator\nfrom aws_lambda_powertools.utilities.data_classes import APIGatewayProxyEvent\nfrom aws_lambda_powertools.utilities.idempotency import DynamoDBPersistenceLayer, IdempotencyConfig, idempotent\nfrom aws_lambda_powertools.utilities.idempotency.exceptions import (\n    IdempotencyAlreadyInProgressError,\n    IdempotencyKeyError,\n    IdempotencyPersistenceLayerError,\n)\nfrom aws_lambda_powertools.utilities.typing import LambdaContext\nfrom aws_lambda_powertools.utilities.validation import validator\n\nlogger = Logger()\ntracer = Tracer()\nmetrics = Metrics()\nINPUT = {\n    \"type\": \"object\",\n    \"title\": \"Payment request\",\n    \"examples\": [{\"order_key\": \"FB92B90B-763E-4FE2-BD1F-595A8DFAC75C\", \"amount\": 100}],\n    \"required\": [\"order_key\", \"amount\"],\n    \"properties\": {\n        \"order_key\": {\n            \"type\": \"string\",\n            \"title\": \"Order key\",\n            \"examples\": [\"FB92B90B-763E-4FE2-BD1F-595A8DFAC75C\"],\n            \"maxLength\": 36,\n        },\n        \"amount\": {\n            \"type\": \"integer\",\n            \"title\": \"Amount in cents\",\n            \"examples\": [100],\n        },\n        \"currency_code\": {\n            \"type\": \"string\",\n            \"title\": \"Currency Code\",\n            \"examples\": [\"USD\"],\n            \"minLength\": 3,\n            \"maxLength\": 3,\n        },\n    },\n}\nOUTPUT = {\n    \"type\": \"object\",\n    \"required\": [\"statusCode\", \"body\"],\n    \"properties\": {\n        \"statusCode\": {\"type\": \"integer\"},\n        \"body\": {\"type\": \"string\"},\n    },\n}\n\n\nclass PaymentServiceError(Exception):\n    \"\"\"Payment service error\"\"\"\n\n\ndef build_response(status_code: int = 200, body: Dict[str, Any] = None) -> Dict[str, Any]:\n    \"\"\"Build an api gateway response\"\"\"\n    return {\"statusCode\": status_code, \"headers\": {\"Content-Type\": \"application/json\"}, \"body\": json.dumps(body)}\n\n\n@lambda_handler_decorator(trace_execution=True)\ndef exception_handler(handler: Callable[[Dict, LambdaContext], Dict], event: Dict, context: LambdaContext) -> Dict:\n    \"\"\"Utility to convert errors to api gateway response\"\"\"\n    try:\n        proxy_event = APIGatewayProxyEvent(event)\n        assert proxy_event.get_header_value(\"x-api-key\") == os.environ[\"SOME_STATIC_KEY\"]\n        return handler(event, context)\n    except Exception as ex:\n        tracer.put_annotation(\"ERROR_TYPE\", type(ex).__name__)\n        logger.exception(\"Failed to perform handler\")\n        if isinstance(ex, IdempotencyAlreadyInProgressError):\n            return build_response(400, {\"message\": \"Transaction in progress, please try again later\"})\n        if isinstance(ex, IdempotencyKeyError):\n            return build_response(400, {\"message\": \"Request is missing an idempotent key\"})\n        if isinstance(ex, IdempotencyPersistenceLayerError):\n            return build_response(503, {\"message\": \"Failure with idempotency persistent layer\"})\n        if isinstance(ex, PaymentServiceError):\n            return build_response(402, {\"message\": \"Payment failed\"})\n        return build_response(503, {\"message\": \"Something went wrong\"})\n\n\n@tracer.capture_method\ndef create_payment(payment: Dict[str, str]) -> Dict[str, str]:\n    order_key = payment[\"order_key\"]\n    logger.info(f\"Order key: %s\", order_key)\n\n    # Simulate failure\n    if \"FAILURE\" in order_key:\n        tracer.put_annotation(\"PAYMENT_STATUS\", \"ERROR\")\n        metrics.add_metric(name=\"PaymentFailure\", unit=MetricUnit.Count, value=1)\n        raise PaymentServiceError(\"Failed to make payment\")\n\n    # Simulate a slow transaction\n    time.sleep(2)\n    tracer.put_annotation(key=\"ORDER_KEY\", value=order_key)\n    tracer.put_annotation(key=\"PAYMENT_STATUS\", value=\"SUCCESS\")\n    metrics.add_metric(name=\"PaymentSuccessful\", unit=MetricUnit.Count, value=1)\n\n    return {\"order_id\": \"1111111\", \"status\": \"SUCCESS\"}\n\n\n@exception_handler\n@metrics.log_metrics(capture_cold_start_metric=True)\n@tracer.capture_lambda_handler\n@logger.inject_lambda_context(log_event=True, correlation_id_path=correlation_paths.API_GATEWAY_REST)\n@validator(inbound_schema=INPUT, outbound_schema=OUTPUT, envelope=\"powertools_json(body)\")\n@idempotent(\n    config=IdempotencyConfig(\n        event_key_jmespath=\"order_key\",\n        raise_on_no_idempotency_key=True,\n        use_local_cache=True,\n        local_cache_max_items=512,\n        expires_after_seconds=24 * 60 * 60,\n    ),\n    persistence_store=DynamoDBPersistenceLayer(table_name=os.environ[\"IDEMPOTENCY_TABLE_NAME\"]),\n)\ndef lambda_handler(payment_request: Dict[str, Any], context: LambdaContext) -> Dict[str, Any]:\n    logger.debug(\"Function: %s#%s\", context.function_name, context.function_version)\n    payment = create_payment(payment_request)\n    return build_response(body=payment)\n"
+      }
+    ]
+  },
+  {
+    "id": "parameters",
+    "heading": "Parameters",
+    "intro": "Loading configuration values from AWS Systems Manager Parameter Store.",
+    "gistUrl": "https://gist.github.com/michaelbrewer/c929574d5adb227476268d79780e4eae",
+    "files": [
+      {
+        "filename": "app-parameter.py",
+        "lang": "python",
+        "code": "import os\n\nfrom aws_lambda_powertools.utilities.parameters import get_parameter\n\n\ncredentials = get_parameter(f\"payment_credentials_{os.environ['ENVIRONMENT']}\", transform=\"json\", decrypt=True)\nassert isinstance(credentials, dict)\npayment_client = PaymentService(**credentials)\n...\n"
+      }
+    ]
+  },
+  {
+    "id": "modular",
+    "heading": "Modular Structure",
+    "intro": "Splitting handlers, clients, schemas, exceptions, and utilities into clean modules.",
+    "gistUrl": "https://gist.github.com/michaelbrewer/baac722f6827a7176f669cf784a7bb26",
+    "files": [
+      {
+        "filename": "app.py",
+        "lang": "python",
+        "code": "import os\nfrom typing import Any, Callable, Dict\n\nfrom aws_lambda_powertools import Logger, Metrics, Tracer\nfrom aws_lambda_powertools.logging import correlation_paths\nfrom aws_lambda_powertools.middleware_factory import lambda_handler_decorator\nfrom aws_lambda_powertools.utilities.data_classes import APIGatewayProxyEvent\nfrom aws_lambda_powertools.utilities.idempotency import DynamoDBPersistenceLayer, IdempotencyConfig, idempotent\nfrom aws_lambda_powertools.utilities.idempotency.exceptions import (\n    IdempotencyAlreadyInProgressError,\n    IdempotencyKeyError,\n    IdempotencyPersistenceLayerError,\n)\nfrom aws_lambda_powertools.utilities.parameters import get_parameter\nfrom aws_lambda_powertools.utilities.typing import LambdaContext\nfrom aws_lambda_powertools.utilities.validation import validator\n\nfrom .clients import PaymentService\nfrom .exceptions import PaymentServiceError\nfrom . import schemas\nfrom .utils import build_response\n\nlogger = Logger()\ntracer = Tracer()\nmetrics = Metrics()\ncredentials = get_parameter(\"payment_credentials\", transform=\"json\", decrypt=True)\nassert isinstance(credentials, dict)\npayment_client = PaymentService(**credentials)\n\n\n@lambda_handler_decorator(trace_execution=True)\ndef exception_handler(handler: Callable[[Dict, LambdaContext], Dict], event: Dict, context: LambdaContext) -> Dict:\n    \"\"\"Utility to convert errors to api gateway response\"\"\"\n    try:\n        proxy_event = APIGatewayProxyEvent(event)\n        assert proxy_event.get_header_value(\"x-api-key\") == os.environ[\"SOME_STATIC_KEY\"]\n        return handler(event, context)\n    except Exception as ex:\n        tracer.put_annotation(\"ERROR_TYPE\", type(ex).__name__)\n        logger.exception(\"Failed to perform handler\")\n        if isinstance(ex, IdempotencyAlreadyInProgressError):\n            return build_response(400, {\"message\": \"Transaction in progress, please try again later\"})\n        if isinstance(ex, IdempotencyKeyError):\n            return build_response(400, {\"message\": \"Request is missing an idempotent key\"})\n        if isinstance(ex, IdempotencyPersistenceLayerError):\n            return build_response(503, {\"message\": \"Failure with idempotency persistent layer\"})\n        if isinstance(ex, PaymentServiceError):\n            return build_response(402, {\"message\": \"Payment failed\"})\n        return build_response(503, {\"message\": \"Something went wrong\"})\n\n\n@exception_handler\n@metrics.log_metrics(capture_cold_start_metric=True)\n@tracer.capture_lambda_handler\n@logger.inject_lambda_context(log_event=True, correlation_id_path=correlation_paths.API_GATEWAY_REST)\n@validator(inbound_schema=schemas.INPUT, outbound_schema=schemas.OUTPUT, envelope=\"powertools_json(body)\")\n@idempotent(\n    config=IdempotencyConfig(\n        event_key_jmespath=\"order_key\",\n        raise_on_no_idempotency_key=True,\n        use_local_cache=True,\n        local_cache_max_items=512,\n        expires_after_seconds=24 * 60 * 60,\n    ),\n    persistence_store=DynamoDBPersistenceLayer(table_name=os.environ[\"IDEMPOTENCY_TABLE_NAME\"]),\n)\ndef lambda_handler(payment_request: Dict[str, Any], context: LambdaContext) -> Dict[str, Any]:\n    logger.debug(\"Function: %s#%s\", context.function_name, context.function_version)\n    payment = payment_client.create(payment_request)\n    return build_response(body=payment)\n"
+      },
+      {
+        "filename": "clients.py",
+        "lang": "python",
+        "code": "import time\nfrom typing import Dict\n\nfrom aws_lambda_powertools import Tracer, Logger, Metrics\nfrom aws_lambda_powertools.metrics import MetricUnit\n\nfrom .exceptions import PaymentServiceError\n\ntracer = Tracer()\nlogger = Logger(child=True)\nmetrics = Metrics()\n\n\nclass PaymentService:\n    def __init__(self, api_key: str, api_secret: str):\n        self.api_key = api_key\n        self.api_secret = api_secret\n\n    @tracer.capture_method\n    def create(self, payment: Dict[str, str]) -> Dict[str, str]:\n        order_key = payment[\"order_key\"]\n        logger.info(f\"Order key: %s\", order_key)\n\n        # Simulate failure\n        if \"FAILURE\" in order_key:\n            tracer.put_annotation(\"PAYMENT_STATUS\", \"ERROR\")\n            metrics.add_metric(name=\"PaymentFailure\", unit=MetricUnit.Count, value=1)\n            raise PaymentServiceError(\"Failed to make payment\")\n\n        # Simulate a slow transaction\n        logger.debug(\"Mock call using api_key: %s\", self.api_key)\n        time.sleep(2)\n        tracer.put_annotation(key=\"ORDER_KEY\", value=order_key)\n        tracer.put_annotation(key=\"PAYMENT_STATUS\", value=\"SUCCESS\")\n        metrics.add_metric(name=\"PaymentSuccessful\", unit=MetricUnit.Count, value=1)\n\n        return {\"order_id\": \"1111111\", \"status\": \"SUCCESS\"}\n"
+      },
+      {
+        "filename": "exceptions.py",
+        "lang": "python",
+        "code": "class PaymentServiceError(Exception):\n    \"\"\"Payment service error\"\"\"\n"
+      },
+      {
+        "filename": "schemas.py",
+        "lang": "python",
+        "code": "INPUT = {\n    \"type\": \"object\",\n    \"title\": \"Payment request\",\n    \"examples\": [{\"order_key\": \"FB92B90B-763E-4FE2-BD1F-595A8DFAC75C\", \"amount\": 100}],\n    \"required\": [\"order_key\", \"amount\"],\n    \"properties\": {\n        \"order_key\": {\n            \"type\": \"string\",\n            \"title\": \"Order key\",\n            \"examples\": [\"FB92B90B-763E-4FE2-BD1F-595A8DFAC75C\"],\n            \"maxLength\": 36,\n        },\n        \"amount\": {\n            \"type\": \"integer\",\n            \"title\": \"Amount in cents\",\n            \"examples\": [100],\n        },\n        \"currency_code\": {\n            \"type\": \"string\",\n            \"title\": \"Currency Code\",\n            \"examples\": [\"USD\"],\n            \"minLength\": 3,\n            \"maxLength\": 3,\n        },\n    },\n}\nOUTPUT = {\n    \"type\": \"object\",\n    \"required\": [\"statusCode\", \"body\"],\n    \"properties\": {\n        \"statusCode\": {\"type\": \"integer\"},\n        \"body\": {\"type\": \"string\"},\n    },\n}\n"
+      },
+      {
+        "filename": "utils.py",
+        "lang": "python",
+        "code": "import json\nfrom typing import Dict, Any\n\n\ndef build_response(status_code: int = 200, body: Dict[str, Any] = None) -> Dict[str, Any]:\n    \"\"\"Build an api gateway response\"\"\"\n    return {\"statusCode\": status_code, \"headers\": {\"Content-Type\": \"application/json\"}, \"body\": json.dumps(body)}\n"
+      }
+    ]
+  }
+]

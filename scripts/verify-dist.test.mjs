@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+
+const distDir = path.resolve(import.meta.dirname, '..', 'dist');
+
+function readDist(relPath) {
+  const fullPath = path.join(distDir, relPath);
+  assert.ok(fs.existsSync(fullPath), `Expected built file to exist: ${relPath}`);
+  return fs.readFileSync(fullPath, 'utf8');
+}
+
+test('core pages and legacy URL are emitted', () => {
+  const indexHtml = readDist('index.html');
+  const postHtml = readDist('2021/03/07/getting-started.html');
+  const notFoundHtml = readDist('404.html');
+
+  assert.match(indexHtml, /<title>Michael Brewer/);
+  assert.match(postHtml, /Building AWS Lambdas in Python/);
+  assert.match(notFoundHtml, /Page not found/);
+});
+
+test('deprecated analytics removed and required links present', () => {
+  const indexHtml = readDist('index.html');
+
+  assert.doesNotMatch(indexHtml, /UA-191564964-2/);
+  assert.doesNotMatch(indexHtml, /google-analytics\.com/);
+
+  const requiredLinks = [
+    'https://github.com/michaelbrewer',
+    'https://www.linkedin.com/in/brewermike/',
+    'https://x.com/mikepb78',
+    'https://askclara.com',
+    'https://www.fiserv.com',
+    'VP / Architecture Fellow',
+    'Expert Engineer',
+    'Jay Moran',
+    'Jacques Ophoff',
+    'Bertus Dispa',
+    'Gideon Snyman',
+    'Gyft',
+    'Casemaster (zDX)',
+    'PIMS',
+    'CPA Direct',
+    'https://michaelbrewer.github.io/hawk/',
+    'https://github.com/michaelbrewer/hawk',
+    'https://github.com/michaelbrewer/md-previewer',
+    'https://github.com/michaelbrewer/md-previewer-windows',
+    'https://github.com/michaelbrewer/elsewhen-mac',
+    'https://github.com/michaelbrewer/trippy-visualizer',
+    'https://github.com/michaelbrewer/tracktap',
+    'https://github.com/michaelbrewer/multi-clip',
+    'https://michaelbrewer.github.io/aws-lambda-events/',
+    '/2021/03/07/getting-started.html',
+  ];
+
+  for (const href of requiredLinks) {
+    assert.ok(indexHtml.includes(href), `Expected index.html to include link: ${href}`);
+  }
+});
+
+test('migrated 2021 Powertools post renders syntax-highlighted code and all gist links', () => {
+  const postHtml = readDist('2021/03/07/getting-started.html');
+  assert.doesNotMatch(postHtml, /\{%\s*gist/);
+  assert.match(postHtml, /class="astro-code/);
+  assert.match(postHtml, /18e17fc5a73a7fba05099acd6b8523d5/);
+  assert.match(postHtml, /baac722f6827a7176f669cf784a7bb26/);
+  assert.match(postHtml, /app-idempotent\.py/);
+  assert.match(postHtml, /schemas\.py/);
+});
+
+test('all root-relative internal assets and links resolve inside dist/', () => {
+  const htmlFiles = ['index.html', '2021/03/07/getting-started.html', '404.html'];
+  const attrPattern = /\b(?:href|src)="(\/[^"#?]*)"/g;
+
+  for (const file of htmlFiles) {
+    const html = readDist(file);
+    for (const match of html.matchAll(attrPattern)) {
+      const rawTarget = match[1];
+      const normalized = rawTarget === '/' ? 'index.html' : rawTarget.replace(/^\/+/, '');
+      const candidate = path.join(distDir, normalized);
+      assert.ok(
+        fs.existsSync(candidate),
+        `Broken internal reference "${rawTarget}" in ${file} (missing ${normalized})`,
+      );
+    }
+  }
+});

@@ -1,0 +1,726 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icons from '../components/Icons.astro';
+import {
+  SITE,
+  SOCIALS,
+  FOCUS_AREAS,
+  WORK_EXPERIENCE,
+  CLOUD_COMMUNITY,
+  RECOMMENDATIONS,
+  FLAGSHIP_PROJECT,
+  VISUAL_PROJECTS,
+  COMPACT_PROJECTS,
+  CAREER_PROJECTS,
+  WRITING_ITEMS,
+} from '../data/site';
+
+const featuredRecommendation = RECOMMENDATIONS.find((r) => r.featured);
+const peerRecommendations = RECOMMENDATIONS.filter((r) => !r.featured);
+
+const filters = [
+  { id: 'all', label: 'All' },
+  { id: 'ai', label: 'AI & DevTools' },
+  { id: 'macos', label: 'macOS' },
+  { id: 'windows', label: 'Windows' },
+  { id: 'cloud', label: 'Cloud & AWS' },
+] as const;
+---
+
+<BaseLayout>
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-[var(--border)]">
+    <div class="hero-backdrop pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div
+      class="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[760px] -translate-x-1/2 rounded-full opacity-25 blur-3xl dark:opacity-20"
+      style="background: radial-gradient(circle at 35% 40%, rgba(245, 158, 11, 0.32), rgba(16, 185, 129, 0.16) 55%, transparent 75%);"
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative mx-auto max-w-6xl px-5 pt-16 pb-14 sm:px-8 sm:pt-24 sm:pb-20">
+      <div class="max-w-3xl">
+        <div class="mb-6 inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] shadow-xs">
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-[var(--ink)]">
+            <Icons name="map-pin" class="h-3.5 w-3.5 text-[var(--accent)]" />
+            {SITE.location}
+          </span>
+          <span class="hidden text-[var(--border-strong)] sm:inline" aria-hidden="true">|</span>
+          <span class="font-mono text-[11px] tracking-tight text-[var(--ink-muted)]">
+            AI Guardrails · LLM Evals · Rust &amp; Swift
+          </span>
+        </div>
+
+        <h1 class="text-4xl font-bold tracking-[-0.035em] text-[var(--ink)] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
+          {SITE.headline}
+        </h1>
+
+        <p class="mt-6 max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+          {SITE.bio}
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href={FLAGSHIP_PROJECT.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-xl bg-[var(--ink)] px-4 py-2.5 text-sm font-semibold text-[var(--bg)] shadow-xs transition-opacity hover:opacity-90"
+          >
+            <span>Explore Hawk</span>
+            <Icons name="arrow-up-right" class="h-4 w-4" />
+          </a>
+
+          {SOCIALS.map((social) => (
+            <a
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
+            >
+              <Icons name={social.icon} class="h-4 w-4 text-[var(--ink-secondary)]" />
+              <span>{social.label}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Focus pillars -->
+      <div class="mt-14 grid gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-3 sm:gap-8">
+        {FOCUS_AREAS.map((area) => (
+          <div>
+            <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--accent)]">
+              {area.label}
+            </p>
+            <h2 class="mt-1.5 text-base font-semibold tracking-tight text-[var(--ink)]">
+              {area.title}
+            </h2>
+            <p class="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
+              {area.detail}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Selected Work: Clara, Fiserv & Career Foundations -->
+  <section id="work" class="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 sm:px-8">
+    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      <div>
+        <p class="font-mono text-xs font-medium uppercase tracking-widest text-[var(--accent)]">
+          Selected Work
+        </p>
+        <h2 class="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-3xl">
+          Applied AI &amp; Enterprise Platform Engineering
+        </h2>
+      </div>
+      <a
+        href="https://www.linkedin.com/in/brewermike/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+      >
+        <span>Full background on LinkedIn</span>
+        <Icons name="arrow-up-right" class="h-3.5 w-3.5" />
+      </a>
+    </div>
+
+    <!-- Primary Work Case Studies (Clara & Fiserv) -->
+    <div class="mt-8 space-y-6">
+      {WORK_EXPERIENCE.map((work, workIdx) => (
+        <article class="card-surface relative overflow-hidden rounded-2xl p-6 sm:p-8 lg:p-10">
+          <div
+            class="pointer-events-none absolute inset-x-0 top-0 h-px"
+            style={
+              workIdx === 0
+                ? 'background: linear-gradient(90deg, var(--accent), var(--teal), transparent 85%);'
+                : 'background: linear-gradient(90deg, var(--teal), var(--accent), transparent 85%);'
+            }
+            aria-hidden="true"
+          ></div>
+
+          <div class="flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-6 md:flex-row md:items-start">
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h3 class="text-2xl font-bold tracking-tight text-[var(--ink)]">
+                  {work.company}
+                </h3>
+                <span class="rounded-full bg-[var(--teal-soft)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--teal)]">
+                  {work.domain}
+                </span>
+                {work.badge && (
+                  <span class="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--accent)]">
+                    {work.badge}
+                  </span>
+                )}
+              </div>
+              <p class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-medium text-[var(--ink-secondary)]">
+                <span class="text-[var(--ink)]">{work.role}</span>
+                <span class="hidden text-[var(--border-strong)] sm:inline" aria-hidden="true">·</span>
+                <span class="font-mono text-xs text-[var(--ink-muted)]">{work.period}</span>
+              </p>
+            </div>
+
+            <a
+              href={work.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+            >
+              <span>{work.urlLabel}</span>
+              <Icons name="arrow-up-right" class="h-3.5 w-3.5" />
+            </a>
+          </div>
+
+          <p class="mt-6 max-w-3xl text-base leading-relaxed text-[var(--ink-secondary)]">
+            {work.summary}
+          </p>
+
+          <div class="mt-7 grid gap-4 md:grid-cols-3">
+            {work.pillars.map((pillar, idx) => (
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-5">
+                <span class="font-mono text-xs font-medium text-[var(--accent)]">
+                  0{idx + 1}
+                </span>
+                <h4 class="mt-2 text-sm font-semibold leading-snug text-[var(--ink)]">
+                  {pillar.title}
+                </h4>
+                <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {pillar.summary}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div class="mt-6 flex flex-wrap gap-2">
+            {work.stack.map((tech) => (
+              <span class="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 font-mono text-xs text-[var(--ink-secondary)]">
+                {tech}
+              </span>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- Cloud & Open Source Community Strip -->
+    <div class="mt-5 grid gap-4 md:grid-cols-3">
+      {CLOUD_COMMUNITY.map((item) => (
+        <a
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="card-surface group flex flex-col justify-between rounded-xl p-5"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--ink-muted)]">
+                {item.role}
+              </span>
+              <Icons
+                name="arrow-up-right"
+                class="h-4 w-4 shrink-0 text-[var(--ink-muted)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--ink)]"
+              />
+            </div>
+            <h3 class="mt-1.5 text-base font-semibold text-[var(--ink)]">
+              {item.title}
+            </h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+              {item.detail}
+            </p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Recommendations -->
+  <section id="recommendations" class="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24 sm:px-8">
+    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      <div>
+        <p class="font-mono text-xs font-medium uppercase tracking-widest text-[var(--accent)]">
+          Recommendations
+        </p>
+        <h2 class="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-3xl">
+          What Engineering Leaders &amp; Peers Say
+        </h2>
+      </div>
+      <a
+        href="https://www.linkedin.com/in/brewermike/details/recommendations/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+      >
+        <span>All 6 recommendations on LinkedIn</span>
+        <Icons name="arrow-up-right" class="h-3.5 w-3.5" />
+      </a>
+    </div>
+
+    {featuredRecommendation && (
+      <figure class="card-surface relative mt-8 overflow-hidden rounded-2xl p-6 sm:p-8 lg:p-9">
+        <div
+          class="pointer-events-none absolute inset-y-0 left-0 w-1"
+          style="background: linear-gradient(180deg, var(--accent), var(--teal));"
+          aria-hidden="true"
+        ></div>
+        <blockquote class="pl-2 text-base leading-relaxed text-[var(--ink)] sm:text-lg sm:leading-relaxed">
+          “{featuredRecommendation.quote}”
+        </blockquote>
+        <figcaption class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4 pl-2">
+          <div>
+            <p class="text-sm font-semibold text-[var(--ink)]">
+              {featuredRecommendation.author}
+            </p>
+            <p class="text-xs text-[var(--ink-secondary)]">
+              {featuredRecommendation.title}
+            </p>
+          </div>
+          <span class="font-mono text-xs text-[var(--ink-muted)]">
+            {featuredRecommendation.relationship} · {featuredRecommendation.date}
+          </span>
+        </figcaption>
+      </figure>
+    )}
+
+    <div class="mt-4 grid gap-4 md:grid-cols-3">
+      {peerRecommendations.map((rec) => (
+        <figure class="card-surface flex flex-col justify-between rounded-xl p-5">
+          <blockquote class="text-sm leading-relaxed text-[var(--ink-secondary)]">
+            “{rec.quote}”
+          </blockquote>
+          <figcaption class="mt-5 border-t border-[var(--border)] pt-3.5">
+            <p class="text-sm font-semibold text-[var(--ink)]">{rec.author}</p>
+            <p class="mt-0.5 text-xs leading-snug text-[var(--ink-muted)]">{rec.title}</p>
+            <p class="mt-1.5 font-mono text-[11px] text-[var(--ink-muted)]">
+              {rec.relationship} · {rec.date}
+            </p>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <!-- Projects Showcase -->
+  <section id="projects" class="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24 sm:px-8">
+    <div class="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+      <div>
+        <p class="font-mono text-xs font-medium uppercase tracking-widest text-[var(--accent)]">
+          Open Source &amp; Tools
+        </p>
+        <h2 class="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-3xl">
+          Featured Projects
+        </h2>
+      </div>
+
+      <!-- Category filter pills -->
+      <div
+        role="group"
+        aria-label="Filter projects by category"
+        class="flex flex-wrap gap-1.5"
+      >
+        {filters.map((filter, idx) => (
+          <button
+            type="button"
+            data-filter={filter.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class:list={[
+              'project-filter cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
+              idx === 0
+                ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]',
+            ]}
+          >
+            {filter.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Flagship Spotlight: Hawk -->
+    <article
+      data-project-card
+      data-categories={FLAGSHIP_PROJECT.categories.join(' ')}
+      class="card-surface mt-8 overflow-hidden rounded-2xl"
+    >
+      <div class="grid items-stretch lg:grid-cols-12">
+        <div class="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--accent)]">
+                Flagship
+              </span>
+              <span class="font-mono text-xs text-[var(--ink-muted)]">
+                Rust · {FLAGSHIP_PROJECT.version}
+              </span>
+            </div>
+
+            <h3 class="mt-3 text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-3xl">
+              {FLAGSHIP_PROJECT.name}
+            </h3>
+            <p class="mt-2 text-base font-medium text-[var(--ink)]">
+              {FLAGSHIP_PROJECT.tagline}
+            </p>
+            <p class="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+              {FLAGSHIP_PROJECT.description}
+            </p>
+
+            <ul class="mt-5 space-y-2.5">
+              {FLAGSHIP_PROJECT.highlights.map((point) => (
+                <li class="flex items-start gap-2.5 text-sm text-[var(--ink-secondary)]">
+                  <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--teal-soft)] text-[var(--teal)]">
+                    <Icons name="check" class="h-3 w-3" />
+                  </span>
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="mt-7">
+            <div class="flex flex-wrap gap-1.5">
+              {FLAGSHIP_PROJECT.stack.map((tech) => (
+                <span class="rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-secondary)]">
+                  {tech}
+                </span>
+              ))}
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <a
+                href={FLAGSHIP_PROJECT.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ink)] px-4 py-2 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90"
+              >
+                <span>Live Site &amp; Demo</span>
+                <Icons name="arrow-up-right" class="h-4 w-4" />
+              </a>
+              <a
+                href={FLAGSHIP_PROJECT.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-4 py-2 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+              >
+                <Icons name="github" class="h-4 w-4" />
+                <span>GitHub</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center border-t border-[var(--border)] bg-[#0b0c10] p-5 sm:p-7 lg:col-span-6 lg:border-t-0 lg:border-l">
+          <a
+            href={FLAGSHIP_PROJECT.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group block w-full overflow-hidden rounded-xl border border-white/10 shadow-2xl"
+          >
+            <Image
+              src={FLAGSHIP_PROJECT.image}
+              alt={FLAGSHIP_PROJECT.imageAlt}
+              widths={[640, 960, 1280]}
+              sizes="(min-width: 1024px) 520px, 100vw"
+              class="h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              loading="eager"
+            />
+          </a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Visual Showcase Grid -->
+    <div class="mt-6 grid gap-6 md:grid-cols-2">
+      {VISUAL_PROJECTS.map((project) => (
+        <article
+          data-project-card
+          data-categories={project.categories.join(' ')}
+          class="card-surface group relative flex flex-col overflow-hidden rounded-2xl"
+        >
+          {/* Preview media frame tailored per screenshot geometry (zero text/diagram cropping) */}
+          <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[#0b0c10]">
+            {project.imageLayout === 'banner' && (
+              <div
+                class="flex h-full w-full items-center justify-center p-3 sm:p-4"
+                style="background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.045), rgba(9, 10, 14, 0.98) 78%);"
+              >
+                <Image
+                  src={project.image}
+                  alt={project.imageAlt}
+                  widths={[560, 900, 1280]}
+                  sizes="(min-width: 768px) 520px, 100vw"
+                  class="max-h-full max-w-full rounded-lg object-contain shadow-xl ring-1 ring-white/10 transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </div>
+            )}
+
+            {project.imageLayout === 'dual-popover' && (
+              <div
+                class="flex h-full w-full items-center justify-center gap-3 p-4 sm:gap-4 sm:p-5"
+                style="background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.14), rgba(9, 9, 11, 0.96) 72%);"
+              >
+                {project.secondaryImage && (
+                  <Image
+                    src={project.secondaryImage}
+                    alt={`${project.name} world clock list view`}
+                    widths={[320, 480]}
+                    sizes="220px"
+                    class="h-full w-auto max-w-[46%] rounded-xl object-contain shadow-2xl ring-1 ring-white/15 transition-transform duration-300 group-hover:-translate-y-0.5"
+                  />
+                )}
+                <Image
+                  src={project.image}
+                  alt={project.imageAlt}
+                  widths={[320, 480]}
+                  sizes="220px"
+                  class="h-full w-auto max-w-[46%] rounded-xl object-contain shadow-2xl ring-1 ring-white/15 transition-transform duration-300 group-hover:translate-y-0.5"
+                />
+              </div>
+            )}
+
+            {project.imageLayout === 'window' && (
+              <div
+                class="flex h-full w-full items-center justify-center p-3.5 sm:p-4"
+                style="background: radial-gradient(circle at 50% 15%, rgba(245, 158, 11, 0.1), rgba(10, 10, 14, 0.98) 72%);"
+              >
+                <Image
+                  src={project.image}
+                  alt={project.imageAlt}
+                  widths={[560, 900]}
+                  sizes="(min-width: 768px) 480px, 100vw"
+                  class="max-h-full max-w-full rounded-xl object-contain shadow-2xl ring-1 ring-white/15 transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </div>
+            )}
+          </div>
+
+          <div class="flex flex-1 flex-col justify-between p-6">
+            <div>
+              <div class="flex items-center justify-between gap-2 font-mono text-xs text-[var(--ink-muted)]">
+                <span>
+                  {project.platform}
+                  {project.version ? ` · ${project.version}` : ''}
+                </span>
+                <Icons
+                  name="arrow-up-right"
+                  class="h-4 w-4 text-[var(--ink-muted)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]"
+                />
+              </div>
+
+              <h3 class="mt-2 text-xl font-bold tracking-tight text-[var(--ink)]">
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="before:absolute before:inset-0 focus-visible:outline-none"
+                >
+                  {project.name}
+                </a>
+              </h3>
+
+              <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                {project.description}
+              </p>
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-center gap-1.5 pt-1">
+              {project.stack.map((tech) => (
+                <span class="rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-secondary)]">
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- Compact Cloud, MCP & Serverless Projects -->
+    <div class="mt-6 grid gap-4 md:grid-cols-3">
+      {COMPACT_PROJECTS.map((project) => (
+        <article
+          data-project-card
+          data-categories={project.categories.join(' ')}
+          class="card-surface flex flex-col justify-between rounded-xl p-5"
+        >
+          <div>
+            <h3 class="text-base font-semibold tracking-tight text-[var(--ink)]">
+              {project.name}
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+              {project.description}
+            </p>
+          </div>
+
+          <div class="mt-5">
+            <div class="flex flex-wrap gap-1.5">
+              {project.stack.map((tech) => (
+                <span class="rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-secondary)]">
+                  {tech}
+                </span>
+              ))}
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center gap-3 text-xs font-medium">
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
+                >
+                  <span>{project.liveLabel ?? 'Live Site'}</span>
+                  <Icons name="arrow-up-right" class="h-3.5 w-3.5" />
+                </a>
+              )}
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+              >
+                <Icons name="github" class="h-3.5 w-3.5" />
+                <span>Repository</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- Earlier Career Systems & Platforms -->
+    <div class="mt-12 border-t border-[var(--border)] pt-10">
+      <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <p class="font-mono text-xs font-medium uppercase tracking-widest text-[var(--ink-muted)]">
+            Career Archive · 2002–2021
+          </p>
+          <h3 class="mt-1 text-lg font-semibold tracking-tight text-[var(--ink)] sm:text-xl">
+            Earlier Platforms &amp; Systems
+          </h3>
+        </div>
+        <a
+          href="https://www.linkedin.com/in/brewermike/details/projects/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+        >
+          <span>Project history on LinkedIn</span>
+          <Icons name="arrow-up-right" class="h-3.5 w-3.5" />
+        </a>
+      </div>
+
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        {CAREER_PROJECTS.map((project) => (
+          <article class="card-surface flex flex-col justify-between rounded-xl p-5">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-base font-semibold tracking-tight text-[var(--ink)]">
+                  {project.name}
+                </h4>
+                <span class="font-mono text-xs text-[var(--ink-muted)]">
+                  {project.period}
+                </span>
+              </div>
+              <p class="mt-1 font-mono text-[11px] text-[var(--accent)]">
+                {project.context}
+              </p>
+              <p class="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                {project.description}
+              </p>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              {project.stack.map((tech) => (
+                <span class="rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-secondary)]">
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Writing & Reference Docs -->
+  <section id="writing" class="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24 sm:px-8">
+    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      <div>
+        <p class="font-mono text-xs font-medium uppercase tracking-widest text-[var(--accent)]">
+          Writing &amp; Documentation
+        </p>
+        <h2 class="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-[var(--ink)] sm:text-3xl">
+          Guides &amp; Reference Sites
+        </h2>
+      </div>
+    </div>
+
+    <div class="mt-6 divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+      {WRITING_ITEMS.map((item) => (
+        <a
+          href={item.href}
+          target={item.external ? '_blank' : undefined}
+          rel={item.external ? 'noopener noreferrer' : undefined}
+          class="group flex flex-col justify-between gap-3 p-5 transition-colors hover:bg-[var(--surface-hover)] sm:flex-row sm:items-center sm:p-6"
+        >
+          <div class="max-w-2xl">
+            <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--ink-muted)]">
+              <span>{item.dateLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span class="text-[var(--accent)]">{item.tag}</span>
+            </div>
+            <h3 class="mt-1.5 text-base font-semibold tracking-tight text-[var(--ink)] group-hover:text-[var(--accent)] sm:text-lg">
+              {item.title}
+            </h3>
+            <p class="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
+              {item.description}
+            </p>
+          </div>
+
+          <span class="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-medium text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink)]">
+            <span>{item.external ? 'Open' : 'Read'}</span>
+            <Icons
+              name="arrow-up-right"
+              class="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const buttons = Array.from(document.querySelectorAll('.project-filter'));
+      const cards = Array.from(document.querySelectorAll('[data-project-card]'));
+      if (!buttons.length || !cards.length) return;
+
+      const activeClasses = ['border-[var(--ink)]', 'bg-[var(--ink)]', 'text-[var(--bg)]'];
+      const idleClasses = [
+        'border-[var(--border)]',
+        'bg-[var(--surface)]',
+        'text-[var(--ink-secondary)]',
+        'hover:border-[var(--border-strong)]',
+        'hover:text-[var(--ink)]',
+      ];
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = btn.getAttribute('data-filter') || 'all';
+          buttons.forEach((b) => {
+            const isActive = b === btn;
+            b.setAttribute('aria-pressed', String(isActive));
+            b.classList.remove(...(isActive ? idleClasses : activeClasses));
+            b.classList.add(...(isActive ? activeClasses : idleClasses));
+          });
+
+          cards.forEach((card) => {
+            const cats = (card.getAttribute('data-categories') || '').split(' ');
+            const visible = selected === 'all' || cats.includes(selected);
+            card.classList.toggle('hidden', !visible);
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>
